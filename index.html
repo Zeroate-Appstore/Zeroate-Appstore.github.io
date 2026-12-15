@@ -18,7 +18,7 @@
         }
         header {
             background-color: #1e293b;
-            padding: 20px 5%;
+            padding: 15px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -27,14 +27,26 @@
             top: 0;
             z-index: 100;
         }
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #38bdf8;
+        }
         .brand {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 800;
-            letter-spacing: 1.5px;
+            letter-spacing: 1px;
             color: #38bdf8;
         }
         .tagline {
-            font-size: 14px;
+            font-size: 13px;
             color: #94a3b8;
         }
         .hero {
@@ -159,12 +171,17 @@
 <body>
 
     <header>
-        <div class="brand">ZEROATE</div>
-        <div class="tagline">Official App Hub</div>
+        <div class="brand-box">
+            <img src="image_19e0c42f.jpg" alt="Zeroate App Store Logo" class="brand-logo">
+            <div>
+                <div class="brand">ZEROATE</div>
+                <div class="tagline">Zeroate App Store • Official Hub</div>
+            </div>
+        </div>
     </header>
 
     <section class="hero">
-        <h1>Smart Apps by Zeroate</h1>
+        <h1>Smart Apps by Zeroate App Store</h1>
         <p>Download official, safe, and free Android applications directly from the developer.</p>
     </section>
 
@@ -186,7 +203,6 @@
                         Plan, organize, and manage your events effortlessly. Book services, track schedules, and handle everything in one smart app.
                     </p>
                 </div>
-                <!-- नीचे '#' की जगह अपने GitHub Release का APK लिंक पेस्ट करें -->
                 <a href="#" class="btn-download">Download APK (Free)</a>
             </div>
 
@@ -201,7 +217,7 @@
                         </div>
                     </div>
                     <p class="app-desc">
-                        We are building new innovative tools powered by AI. Stay tuned for our next official release on Zeroate.
+                        We are building new innovative tools powered by AI. Stay tuned for our next official release on Zeroate App Store.
                     </p>
                 </div>
                 <a href="javascript:void(0)" class="btn-download btn-disabled">Coming Soon</a>
@@ -214,8 +230,8 @@
     </main>
 
     <footer>
-        <p><strong>© 2026 Zeroate. All Rights Reserved.</strong></p>
-        <p>The name 'Zeroate' and the associated logo are the intellectual property of Hardik Maurya. Unauthorized copying, distribution, or modification of this application, its design, or branding without prior written permission is strictly prohibited.</p>
+        <p><strong>© 2026 Zeroate App Store. All Rights Reserved.</strong></p>
+        <p>The name 'Zeroate', 'Zeroate App Store', and the associated logo are the intellectual property of Hardik Maurya. Unauthorized copying, distribution, or modification of this application, its design, or branding without prior written permission is strictly prohibited.</p>
     </footer>
 
 </body>

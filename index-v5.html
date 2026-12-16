@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeroate App Store - Apps & Games</title>
+    <style>
+        :root {
+            --primary: #01875f;
+            --primary-dark: #006b4b;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #202124;
+            --subtext: #5f6368;
+            --border: #dadce0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        header {
+            background: var(--card); padding: 12px 20px; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
+            flex-wrap: wrap; gap: 10px;
+        }
+        .logo { font-size: 22px; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .nav-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        button {
+            background: var(--primary); color: white; border: none; padding: 8px 14px;
+            border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        button:hover { background: var(--primary-dark); }
+        button.outline { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+        button.danger { background: #d93025; }
+        button.warn { background: #f29900; color: #fff; }
+
+        .top-controls { max-width: 1100px; margin: 18px auto; padding: 0 15px; }
+        .search-box input {
+            width: 100%; padding: 12px 18px; border-radius: 25px; border: 1px solid var(--border);
+            font-size: 15px; outline: none; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .cat-pills { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px 0; }
+        .pill {
+            padding: 6px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--card);
+            font-size: 13px; cursor: pointer; white-space: nowrap; color: var(--subtext); font-weight: 500;
+        }
+        .pill.active { background: #e6f4ea; color: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 15px; }
+        .section-title { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+        .app-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .app-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .app-top { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+        .app-icon {
+            width: 62px; height: 62px; border-radius: 14px; object-fit: cover;
+            background: #e8f5e9; border: 1px solid var(--border); flex-shrink: 0;
+        }
+        .app-info h3 { font-size: 16px; margin-bottom: 2px; color: var(--text); }
+        .app-dev { font-size: 12px; color: var(--primary); font-weight: 600; }
+        .app-meta { display: flex; gap: 8px; font-size: 12px; color: var(--subtext); margin-top: 4px; align-items: center; }
+        .app-desc {
+            font-size: 13px; color: var(--subtext); margin-bottom: 12px; line-height: 1.4;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .install-btn {
+            display: block; width: 100%; text-align: center; text-decoration: none; background: var(--primary);
+            color: white; padding: 9px; border-radius: 6px; font-weight: 600; font-size: 13px;
+        }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55); justify-content: center; align-items: center; z-index: 200; padding: 12px;
+        }
+        .modal-content {
+            background: var(--card); padding: 22px; border-radius: 14px; width: 100%; max-width: 540px;
+            max-height: 92vh; overflow-y: auto;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .close-btn { font-size: 24px; cursor: pointer; color: var(--subtext); line-height: 1; }
+        .form-group { margin-bottom: 11px; }
+        .form-group label { display: block; font-size: 13px; margin-bottom: 4px; font-weight: 600; color: var(--text); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px;
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .free-badge {
+            background: #e6f4ea; color: var(--primary); padding: 8px 12px; border-radius: 6px;
+            font-size: 12px; font-weight: 600; margin-bottom: 12px; text-align: center;
+        }
+        .review-notice {
+            background: #fef7e0; color: #b06000; border: 1px solid #fde293; padding: 9px 12px;
+            border-radius: 6px; font-size: 12px; margin-bottom: 12px; line-height: 1.4;
+        }
+        .tab-switch { text-align: center; margin-top: 12px; font-size: 13px; color: var(--subtext); }
+        .tab-switch span { color: var(--primary); cursor: pointer; font-weight: 600; }
+
+        .detail-stats {
+            display: flex; justify-content: space-around; text-align: center; padding: 12px 0;
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 14px 0;
+        }
+        .stat-box strong { display: block; font-size: 15px; color: var(--text); }
+        .stat-box span { font-size: 11px; color: var(--subtext); }
+        .screenshots-row { display: flex; gap: 10px; overflow-x: auto; padding: 10px 0; margin-bottom: 14px; }
+        .screenshots-row img { height: 180px; border-radius: 8px; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; }
+        .review-box { background: #f8f9fa; padding: 12px; border-radius: 8px; margin-top: 14px; }
+        .review-item { border-bottom: 1px solid var(--border); padding: 8px 0; font-size: 13px; }
+        .review-item:last-child { border-bottom: none; }
+        #devBadge { font-size: 13px; font-weight: 600; color: var(--primary); display: none; }
+
+        .policy-check {
+            display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--subtext);
+            margin: 12px 0; background: #f8f9fa; padding: 10px; border-radius: 6px; border: 1px solid var(--border);
+        }
+        .policy-check input { width: auto; margin-top: 2px; cursor: pointer; }
+        .policy-link { color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline; }
+        .policy-section h4 { font-size: 14px; color: var(--text); margin: 12px 0 4px 0; }
+        .policy-section p, .policy-section li { font-size: 13px; color: var(--subtext); line-height: 1.5; }
+        .policy-section ul { padding-left: 18px; margin-top: 4px; }
+        .support-box {
+            background: #e6f4ea; border: 1px solid #ceead6; padding: 10px 12px; border-radius: 8px;
+            margin-top: 14px; font-size: 13px; color: var(--text);
+        }
+
+        .pending-card {
+            border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+            background: #f8f9fa; font-size: 13px;
+        }
+        .status-tag {
+            display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+        }
+        .status-pending { background: #fef7e0; color: #b06000; }
+        .status-approved { background: #e6f4ea; color: #01875f; }
+
+        footer {
+            text-align: center; margin-top: 40px; padding: 20px 15px; font-size: 13px;
+            color: var(--subtext); border-top: 1px solid var(--border); background: var(--card);
+        }
+        .footer-links { margin-bottom: 8px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">▶ Zeroate Store</div>
+        <div class="nav-btns">
+            <span id="devBadge"></span>
+            <button class="outline" onclick="openModal('privacyModal')">Privacy & Terms</button>
+            <button id="myAppsBtn" class="outline" style="display:none;" onclick="openMyApps()">My Apps</button>
+            <button id="adminReviewBtn" class="warn" style="display:none;" onclick="openAdminReview()">🛡️ Review Apps (<span id="pendingCount">0</span>)</button>
+            <button id="adminSettingsBtn" class="outline" style="display:none;" onclick="openModal('adminModal')">⚙️ Settings</button>
+            <button id="publishOpenBtn" style="display:none;" onclick="openModal('publishModal')">+ Publish App</button>
+            <button id="loginOpenBtn" onclick="openModal('authModal')">Developer Console / Login</button>
+            <button id="logoutBtn" class="danger" style="display:none;" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <div class="top-controls">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Verified apps, games, ya developer search karein..." onkeyup="filterApps()">
+        </div>
+        <div class="cat-pills">
+            <div class="pill active" onclick="selectCategory('All', this)">All Apps</div>
+            <div class="pill" onclick="selectCategory('Events & Lifestyle', this)">Events & Lifestyle</div>
+            <div class="pill" onclick="selectCategory('Education', this)">Education</div>
+            <div class="pill" onclick="selectCategory('Tools & Utility', this)">Tools & Utility</div>
+            <div class="pill" onclick="selectCategory('Games', this)">Games</div>
+            <div class="pill" onclick="selectCategory('Social', this)">Social</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-title">Verified Apps & Games on Zeroate</div>
+        <div class="app-grid" id="appGrid">
+            <p style="color:#5f6368;">Apps load ho rahe hain...</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <span class="policy-link" onclick="openModal('privacyModal')">Privacy Policy</span>
+            <span class="policy-link" onclick="openModal('privacyModal')">Terms & Conditions (18+ / Parental Consent)</span>
+            <span class="policy-link" onclick="openModal('authModal')">Free Developer Console</span>
+        </div>
+        <div id="footerSupportWrap" style="margin-bottom:6px; display:none;">
+            Grievance & Support Email: <a id="footerSupportEmail" href="#" style="color:var(--primary); font-weight:600; text-decoration:none;"></a>
+        </div>
+        <div>© 2026 Zeroate App Store. All apps undergo security & 24-hour review before publishing.</div>
+    </footer>
+
+    <!-- Free Developer Account Registration / Login Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="authTitle">Developer Console Login</h3>
+                <span class="close-btn" onclick="closeModal('authModal')">&times;</span>
+            </div>
+            <div class="free-badge">🎉 Zeroate Developer Registration 100% FREE hai (Koi ID proof ya fee nahi)</div>
+            <div id="devRegisterFields" style="display:none;">
+                <div class="form-group">
+                    <label>Developer / Studio ka Naam (Jo Play Store par dikhega) *</label>
+                    <input type="text" id="regDevName" placeholder="Jaise: Zeroate Studios">
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Aapka Poora Naam *</label>
+                        <input type="text" id="regFullName" placeholder="Apna naam likhein">
+                    </div>
+                    <div class="form-group">
+                        <label>Country / Desh *</label>
+                        <input type="text" id="regCountry" value="India">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Website ya Social Media Link (Optional)</label>
+                    <input type="url" id="regWebsite" placeholder="https://zeroate-appstore.github.io">
+                </div>
+                <div class="form-group">
+                    <label>Developer Bio (Apne baare mein) *</label>
+                    <textarea id="regBio" rows="2" placeholder="Aap kis tarah ke apps banate hain..."></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Developer Email Address *</label>
+                <input type="email" id="authEmail" placeholder="developer@gmail.com">
+            </div>
+            <div class="form-group">
+                <label>Password (Kam se kam 6 characters) *</label>
+                <input type="password" id="authPassword" placeholder="******">
+            </div>
+
+            <label class="policy-check">
+                <input type="checkbox" id="agreeAuthPolicy" checked>
+                <span>Main Zeroate App Store ki <span class="policy-link" onclick="event.preventDefault(); openModal('privacyModal')">Privacy Policy & Terms and Conditions</span> ko sweekar karta hoon (18 saal se kam umr hone par mata-pita/abhibhavak ki sahmati anivarya hai).</span>
+            </label>
+
+            <button style="width:100%;" id="authSubmitBtn" onclick="handleAuth()">Login Karein</button>
+            <div class="tab-switch" id="authSwitchText">
+                Naya Developer Account banana hai? <span onclick="toggleAuthMode()">Free Register Karein</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Publish App Modal (With Auto Security Check & 24-Hour Review) -->
+    <div class="modal" id="publishModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Naya App Submit Karein</h3>
+                <span class="close-btn" onclick="closeModal('publishModal')">&times;</span>
+            </div>
+            <div class="review-notice">
+                🛡️ <strong>Security & 24-Hour Review Policy:</strong> Har app pehle automatic security scan se guzarta hai aur phir <strong>24 ghante ke andar</strong> review aur virus check ke baad Store par live publish hota hai. Fraud, betting, hack ya virus wale apps turant block kar diye jaate hain.
+            </div>
+            <div class="form-group">
+                <label>App ka Naam *</label>
+                <input type="text" id="appName" placeholder="Jaise: EventSaathi">
+            </div>
+            <div class="row-2">
+                <div class="form-group">
+                    <label>Developer Name *</label>
+                    <input type="text" id="appDev" placeholder="Jaise: Zeroate">
+                </div>
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select id="appCategory">
+                        <option value="Events & Lifestyle">Events & Lifestyle</option>
+                        <option value="Education">Education</option>
+                        <option value="Tools & Utility">Tools & Utility</option>
+                        <option value="Games">Games</option>
+                        <option value="Social">Social</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row-2">
+                <div class="form-group">
+                    <label>App Version *</label>
+                    <input type="text" id="appVersion" placeholder="1.0.0">
+                </div>
+                <div class="form-group">
+                    <label>App Size *</label>
+                    <input type="text" id="appSize" placeholder="14 MB">
+                </div>
+            </div>
+            <div class="row-2">
+                <div class="form-group">
+                    <label>Age Rating</label>
+                    <select id="appAgeRating">
+                        <option value="3+">Rated for 3+</option>
+                        <option value="7+">Rated for 7+</option>
+                        <option value="12+">Rated for 12+</option>
+                        <option value="16+">Rated for 16+</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>What's New (Naya kya hai)</label>
+                    <input type="text" id="appWhatsNew" placeholder="Bug fixes & new features">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>App Icon Image Link (HTTPS URL)</label>
+                <input type="url" id="appIcon" placeholder="https://example.com/icon.png">
+            </div>
+            <div class="form-group">
+                <label>App Screenshots / Images Links (Comma ',' lagakar ek se zyada HTTPS link dalein)</label>
+                <textarea id="appScreenshots" rows="2" placeholder="https://example.com/screen1.png, https://example.com/screen2.png"></textarea>
+            </div>
+            <div class="form-group">
+                <label>APK Download Link (Surakshit HTTPS GitHub Release / Google Drive Link) *</label>
+                <input type="url" id="appLink" placeholder="https://github.com/.../app.apk">
+            </div>
+            <div class="form-group">
+                <label>About This App (App ka poora byora aur features - kam se kam 20 akshar) *</label>
+                <textarea id="appDesc" rows="3" placeholder="App kaise kaam karta hai aur iske kya features hain..."></textarea>
+            </div>
+
+            <label class="policy-check">
+                <input type="checkbox" id="agreePublishPolicy" checked>
+                <span>Main पुष्टि karta hoon ki mera app 100% safe hai, isme koi virus/malware ya fraud nahi hai, aur yah <span class="policy-link" onclick="event.preventDefault(); openModal('privacyModal')">Zeroate Terms & Safety Policy</span> ka palan karta hai.</span>
+            </label>
+
+            <button style="width:100%;" onclick="publishApp()">Submit App for 24-Hour Review</button>
+        </div>
+    </div>
+
+    <!-- Developer's Own Submitted Apps Status Modal -->
+    <div class="modal" id="myAppsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📱 Mere Submitted Apps (Status)</h3>
+                <span class="close-btn" onclick="closeModal('myAppsModal')">&times;</span>
+            </div>
+            <div id="myAppsList"></div>
+        </div>
+    </div>
+
+    <!-- Admin Review Dashboard Modal (Approve / Virus Check / Reject) -->
+    <div class="modal" id="adminReviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🛡️ Admin App Security & Review Queue</h3>
+                <span class="close-btn" onclick="closeModal('adminReviewModal')">&times;</span>
+            </div>
+            <p style="font-size:12px; color:#5f6368; margin-bottom:12px;">Naye submitted apps ko VirusTotal par scan karke ya APK link jaanch kar 24 ghante ke andar Approve ya Reject karein:</p>
+            <div id="pendingAppsList"></div>
+        </div>
+    </div>
+
+    <!-- Admin Only Store Settings Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ Admin Store Settings</h3>
+                <span class="close-btn" onclick="closeModal('adminModal')">&times;</span>
+            </div>
+            <p style="font-size:13px; color:#5f6368; margin-bottom:12px;">Yahan se aap bina code badle Grievance & Support Email kabhi bhi jod ya badal sakte hain.</p>
+            <div class="form-group">
+                <label>Support / Grievance Email Address</label>
+                <input type="email" id="storeSupportEmailInput" placeholder="hardikmaurya813@gmail.com">
+            </div>
+            <button style="width:100%;" onclick="saveStoreSettings()">Save Support Email</button>
+        </div>
+    </div>
+
+    <!-- Play Store Style App Details Modal -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content" id="detailContent"></div>
+    </div>
+
+    <!-- Full Privacy Policy & Terms and Conditions Modal -->
+    <div class="modal" id="privacyModal">
+        <div class="modal-content policy-section">
+            <div class="modal-header">
+                <h3>Privacy Policy & Terms and Conditions</h3>
+                <span class="close-btn" onclick="closeModal('privacyModal')">&times;</span>
+            </div>
+            <p style="font-size:12px; color:#01875f; font-weight:600;">Zeroate App Store | Effective for All Users & Developers</p>
+
+            <h4>Part A: Privacy Policy (Gopniyata Niti)</h4>
+            <ul>
+                <li><strong>Minimal Data Collection:</strong> Hum bina kisi government ID proof (Aadhaar/PAN) ke keval Email, Developer Name, Poora Naam, Country aur Bio Firebase par surakshit store karte hain. Aam users bina account banaye apps download kar sakte hain.</li>
+                <li><strong>Data Usage & Security:</strong> Aapki jankari ka upyog keval developer profile dikhane, app downloads ginne, aur user ratings/reviews dikhane ke liye kiya jata hai. Hum kisi third-party ko data nahi bechte.</li>
+            </ul>
+
+            <h4>Part B: Terms and Conditions (Niyam aur Shartein)</h4>
+            <ul>
+                <li><strong>18+ & Parental Consent (Abhibhavak Sahmati):</strong> 18 varsh se kam umr ke developers keval apne mata-pita ya kanooni abhibhavak (Parents/Guardian) ki sahmati se hi account bana aur app publish kar sakte hain.</li>
+                <li><strong>24-Hour Security Review:</strong> Koi bhi app turant publish nahi hota. Submit karne ke baad automatic safety filter aur manual review ke baad <strong>24 ghante ke andar</strong> surakshit apps ko live kiya jata hai.</li>
+                <li><strong>Zero Tolerance for Fraud & Malware:</strong> Virus, malware, phishing, betting/gambling, fake loan apps, ya kisi doosre ke copyrighted app dalne par app reject aur account permanent block kar diya jayega.</li>
+                <li><strong>Developer Responsibility & Removal Right:</strong> Har developer apne APK link aur content ke liye swayam zimmedar hoga. Shikayat milne ya niyam todne par Zeroate Admin ko kisi bhi app ko turant hatane ka poora adhikar hai.</li>
+            </ul>
+
+            <div class="support-box" id="policySupportBox" style="display:none;">
+                <strong>📩 Grievance & Support Email (Shikayat ya Report ke liye):</strong><br>
+                Kisi bhi sahayata ya farzi app ki report karne ke liye sampark karein: <a id="policySupportEmail" href="#" style="color:var(--primary); font-weight:600;"></a>
+            </div>
+
+            <button style="width:100%; margin-top:16px;" onclick="closeModal('privacyModal')">I Agree & Close</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, increment, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAnj9eYsyMy3i88yvN63YAlKmhlqTi8GCI",
+            authDomain: "zeroate-appstore.firebaseapp.com",
+            projectId: "zeroate-appstore",
+            storageBucket: "zeroate-appstore.firebasestorage.app",
+            messagingSenderId: "452468472442",
+            appId: "1:452468472442:web:c4a7f209eec68e00e359c3",
+            measurementId: "G-SJ1VTP0ELZ"
+        };
+
+        const ADMIN_EMAILS = [
+            "hardikmaurya813@gmail.com",
+            "hardikmaurya2009@gmail.com"
+        ];
+
+        // Automated Security & Fraud Keyword Filter
+        const BLOCKED_KEYWORDS = [
+            "hack", "crack", "mod apk", "malware", "virus", "trojan", "spyware",
+            "phishing", "betting", "gambling", "casino", "teen patti", "rummy",
+            "satta", "porn", "xxx", "fraud", "keylogger", "rat tool"
+        ];
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let isSignUp = false;
+        let allApps = [];
+        let selectedCategory = 'All';
+
+        window.openModal = (id) => document.getElementById(id).style.display = 'flex';
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+        function isAdminUser(user) {
+            return user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
+        }
+
+        // Load Dynamic Support Email from Firebase
+        async function loadStoreSettings() {
+            try {
+                const snap = await getDoc(doc(db, "settings", "storeConfig"));
+                if (snap.exists() && snap.data().supportEmail) {
+                    const email = snap.data().supportEmail;
+                    document.getElementById('storeSupportEmailInput').value = email;
+                    
+                    document.getElementById('footerSupportWrap').style.display = 'block';
+                    document.getElementById('footerSupportEmail').innerText = email;
+                    document.getElementById('footerSupportEmail').href = "mailto:" + email;
+
+                    document.getElementById('policySupportBox').style.display = 'block';
+                    document.getElementById('policySupportEmail').innerText = email;
+                    document.getElementById('policySupportEmail').href = "mailto:" + email;
+                }
+            } catch (e) { console.log("Settings load:", e); }
+        }
+
+        // Save Support Email (Admin Only)
+        window.saveStoreSettings = async () => {
+            if (!isAdminUser(auth.currentUser)) {
+                return alert("Access Denied: Keval Admin hi Store Settings badal sakte hain!");
+            }
+            const email = document.getElementById('storeSupportEmailInput').value.trim();
+            if (!email) return alert("Kripya Support Email dalein!");
+            try {
+                await setDoc(doc(db, "settings", "storeConfig"), {
+                    supportEmail: email,
+                    updatedBy: auth.currentUser.email,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                alert("Support Email save ho gaya hai!");
+                closeModal('adminModal');
+                loadStoreSettings();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        };
+
+        window.toggleAuthMode = () => {
+            isSignUp = !isSignUp;
+            document.getElementById('devRegisterFields').style.display = isSignUp ? 'block' : 'none';
+            document.getElementById('authTitle').innerText = isSignUp ? "Free Developer Account Banayein" : "Developer Console Login";
+            document.getElementById('authSubmitBtn').innerText = isSignUp ? "Free Developer Account Banayein" : "Login Karein";
+            document.getElementById('authSwitchText').innerHTML = isSignUp 
+                ? 'Pehle se Developer account hai? <span onclick="toggleAuthMode()">Login Karein</span>' 
+                : 'Naya Developer Account banana hai? <span onclick="toggleAuthMode()">Free Register Karein</span>';
+        };
+
+        window.handleAuth = async () => {
+            const email = document.getElementById('authEmail').value.trim();
+            const pass = document.getElementById('authPassword').value.trim();
+            const agreed = document.getElementById('agreeAuthPolicy').checked;
+
+            if (!agreed) return alert("Aage badhne ke liye kripya Privacy Policy & Terms checkbox par tick karein!");
+            if (!email || !pass) return alert("Email aur Password bharein!");
+
+            try {
+                if (isSignUp) {
+                    const devName = document.getElementById('regDevName').value.trim();
+                    const fullName = document.getElementById('regFullName').value.trim();
+                    const country = document.getElementById('regCountry').value.trim();
+                    const website = document.getElementById('regWebsite').value.trim();
+                    const bio = document.getElementById('regBio').value.trim();
+
+                    if (!devName || !fullName || !bio) {
+                        return alert("Kripya Developer Studio Name, Apna Naam aur Bio zaroor bharein!");
+                    }
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    await setDoc(doc(db, "developers", cred.user.uid), {
+                        devName, fullName, country, website, bio, email,
+                        acceptedTermsAndParentalConsent: true,
+                        createdAt: serverTimestamp()
+                    });
+                    alert("Badhai ho! Aapka Free Developer Account ban gaya hai.");
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                }
+                closeModal('authModal');
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        };
+
+        window.logoutUser = async () => {
+            await signOut(auth);
+            alert("Logout ho gaya!");
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                document.getElementById('loginOpenBtn').style.display = 'none';
+                document.getElementById('logoutBtn').style.display = 'inline-block';
+                document.getElementById('publishOpenBtn').style.display = 'inline-block';
+                document.getElementById('myAppsBtn').style.display = 'inline-block';
+
+                const admin = isAdminUser(user);
+                document.getElementById('adminSettingsBtn').style.display = admin ? 'inline-block' : 'none';
+                document.getElementById('adminReviewBtn').style.display = admin ? 'inline-block' : 'none';
+
+                const devSnap = await getDoc(doc(db, "developers", user.uid));
+                if (devSnap.exists()) {
+                    const profile = devSnap.data();
+                    document.getElementById('devBadge').innerText = (admin ? "🛡️ " : "👤 ") + profile.devName;
+                    document.getElementById('appDev').value = profile.devName;
+                } else {
+                    document.getElementById('devBadge').innerText = (admin ? "🛡️ " : "👤 ") + user.email.split('@')[0];
+                }
+                document.getElementById('devBadge').style.display = 'inline-block';
+                updatePendingCounter();
+            } else {
+                document.getElementById('loginOpenBtn').style.display = 'inline-block';
+                document.getElementById('logoutBtn').style.display = 'none';
+                document.getElementById('publishOpenBtn').style.display = 'none';
+                document.getElementById('myAppsBtn').style.display = 'none';
+                document.getElementById('adminSettingsBtn').style.display = 'none';
+                document.getElementById('adminReviewBtn').style.display = 'none';
+                document.getElementById('devBadge').style.display = 'none';
+            }
+        });
+
+        // Automated Security Scan Before Submitting App
+        function runAutomatedSecurityCheck(name, desc, link) {
+            const combinedText = (name + " " + desc + " " + link).toLowerCase();
+            for (const word of BLOCKED_KEYWORDS) {
+                if (combinedText.includes(word)) {
+                    return `Security Block: Aapke app mein pratibandhit shabd ("${word}") paya gaya hai. Hack, virus, betting ya farzi apps allowed nahi hain.`;
+                }
+            }
+            if (!link.startsWith("https://")) {
+                return "Security Block: Suraksha ke liye APK download link 'https://' se shuru hona anivarya hai.";
+            }
+            if (desc.length < 20) {
+                return "Validation Error: Kripya app ke baare mein kam se kam 20 aksharon ka sahi vivaran likhein.";
+            }
+            return null; // Passed automatic scan
+        }
+
+        // Submit App -> Enters 24-Hour Review Queue (Not Published Instantly)
+        window.publishApp = async () => {
+            const agreed = document.getElementById('agreePublishPolicy').checked;
+            if (!agreed) return alert("App submit karne ke liye Privacy Policy & Safety Rules sweekar karna zaroori hai!");
+
+            const name = document.getElementById('appName').value.trim();
+            const dev = document.getElementById('appDev').value.trim();
+            const category = document.getElementById('appCategory').value;
+            const version = document.getElementById('appVersion').value.trim() || "1.0.0";
+            const size = document.getElementById('appSize').value.trim() || "10 MB";
+            const ageRating = document.getElementById('appAgeRating').value;
+            const whatsNew = document.getElementById('appWhatsNew').value.trim() || "Initial release";
+            const icon = document.getElementById('appIcon').value.trim() || "https://cdn-icons-png.flaticon.com/512/2589/2589175.png";
+            const screenshotsRaw = document.getElementById('appScreenshots').value.trim();
+            const screenshots = screenshotsRaw ? screenshotsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+            const link = document.getElementById('appLink').value.trim();
+            const desc = document.getElementById('appDesc').value.trim();
+
+            if (!name || !dev || !link || !desc) {
+                return alert("Kripya App Name, Developer Name, APK Link aur Description zaroor bharein!");
+            }
+
+            // Run Automatic Security & Fraud Check
+            const securityError = runAutomatedSecurityCheck(name, desc, link);
+            if (securityError) {
+                return alert("⛔ " + securityError);
+            }
+
+            try {
+                await addDoc(collection(db, "apps"), {
+                    name, dev, category, version, size, ageRating, whatsNew,
+                    icon, screenshots, link, desc,
+                    status: "pending", // Holds app for 24-hour security review
+                    securityScanPassed: true,
+                    downloads: 0, ratingSum: 0, ratingCount: 0, reviews: [],
+                    publisherUid: auth.currentUser.uid, publisherEmail: auth.currentUser.email,
+                    createdAt: serverTimestamp()
+                });
+                alert("✅ Automatic Security Scan Pass! Aapka app review ke liye bhej diya gaya hai aur security check ke baad 24 ghante ke andar Zeroate Store par live ho jayega. Aap 'My Apps' mein status dekh sakte hain.");
+                closeModal('publishModal');
+                loadApps();
+            } catch (err) {
+                alert("Submit karne mein error: " + err.message);
+            }
+        };
+
+        // Load All Apps (Public only sees approved apps)
+        window.loadApps = async () => {
+            const grid = document.getElementById('appGrid');
+            try {
+                const q = query(collection(db, "apps"), orderBy("createdAt", "desc"));
+                const snapshot = await getDocs(q);
+                allApps = [];
+                snapshot.forEach(d => allApps.push({ id: d.id, ...d.data() }));
+                updatePendingCounter();
+                filterApps();
+            } catch (err) {
+                grid.innerHTML = `<p style="color:red;">Apps load nahi ho paye. Firebase Firestore Rules check karein.</p>`;
+            }
+        };
+
+        function updatePendingCounter() {
+            const pending = allApps.filter(a => a.status === "pending");
+            const el = document.getElementById('pendingCount');
+            if (el) el.innerText = pending.length;
+        }
+
+        // Open Developer's Own Apps Status
+        window.openMyApps = () => {
+            if (!auth.currentUser) return;
+            const myList = allApps.filter(a => a.publisherUid === auth.currentUser.uid);
+            const container = document.getElementById('myAppsList');
+            if (myList.length === 0) {
+                container.innerHTML = `<p style="color:#5f6368; font-size:13px;">Aapne abhi tak koi app submit nahi kiya hai.</p>`;
+            } else {
+                container.innerHTML = myList.map(app => {
+                    const isApproved = app.status === "approved";
+                    return `
+                        <div class="pending-card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong>${app.name} (v${app.version || '1.0.0'})</strong>
+                                <span class="status-tag ${isApproved ? 'status-approved' : 'status-pending'}">
+                                    ${isApproved ? '✅ Live on Store' : '⏳ Under 24-Hr Security Review'}
+                                </span>
+                            </div>
+                            <p style="color:#5f6368; margin-top:4px; font-size:12px;">${app.category} • Size: ${app.size}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+            openModal('myAppsModal');
+        };
+
+        // Admin Review Queue (Approve or Reject Pending Apps)
+        window.openAdminReview = () => {
+            if (!isAdminUser(auth.currentUser)) return;
+            const pending = allApps.filter(a => a.status === "pending");
+            const container = document.getElementById('pendingAppsList');
+            if (pending.length === 0) {
+                container.innerHTML = `<p style="color:#01875f; font-size:13px; font-weight:600;">🎉 Koi bhi pending app baki nahi hai!</p>`;
+            } else {
+                container.innerHTML = pending.map(app => `
+                    <div class="pending-card">
+                        <strong>${app.name}</strong> by <span style="color:#01875f;">${app.dev}</span> (${app.publisherEmail})<br>
+                        <span style="font-size:12px; color:#5f6368;">Category: ${app.category} | Version: ${app.version} | Size: ${app.size}</span>
+                        <p style="margin:6px 0; font-size:12px;">${app.desc}</p>
+                        <div style="margin-bottom:8px; font-size:12px;">
+                            🔗 APK Link: <a href="${app.link}" target="_blank" style="color:#01875f; word-break:break-all;">${app.link}</a><br>
+                            🛡️ <a href="https://www.virustotal.com/gui/home/url" target="_blank" style="color:#1a73e8;">VirusTotal par Link Scan Karein ↗</a>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button onclick="approveApp('${app.id}')" style="flex:1;">✅ Approve & Publish</button>
+                            <button onclick="rejectApp('${app.id}')" class="danger" style="flex:1;">❌ Reject / Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            openModal('adminReviewModal');
+        };
+
+        window.approveApp = async (appId) => {
+            if (!isAdminUser(auth.currentUser)) return;
+            try {
+                await updateDoc(doc(db, "apps", appId), {
+                    status: "approved",
+                    approvedBy: auth.currentUser.email,
+                    approvedAt: serverTimestamp()
+                });
+                alert("App Approve ho gaya hai aur ab Zeroate Store par sabko dikhega!");
+                await loadApps();
+                openAdminReview();
+            } catch (e) {
+                alert("Error: " + e.message);
+            }
+        };
+
+        window.rejectApp = async (appId) => {
+            if (!isAdminUser(auth.currentUser)) return;
+            if (!confirm("Kya aap is app ko reject karke delete karna chahte hain?")) return;
+            try {
+                await deleteDoc(doc(db, "apps", appId));
+                alert("App reject aur remove kar diya gaya hai.");
+                await loadApps();
+                openAdminReview();
+            } catch (e) {
+                alert("Error: " + e.message);
+            }
+        };
+
+        function getAvgRating(app) {
+            if (!app.ratingCount || app.ratingCount === 0) return "New";
+            return (app.ratingSum / app.ratingCount).toFixed(1) + " ★";
+        }
+
+        function renderApps(list) {
+            const grid = document.getElementById('appGrid');
+            if (list.length === 0) {
+                grid.innerHTML = `<p style="color:#5f6368;">Abhi koi verified app live nahi hai. Developer Console se apna app review ke liye bhejein!</p>`;
+                return;
+            }
+            grid.innerHTML = list.map(app => `
+                <div class="app-card" onclick="openAppDetails('${app.id}')">
+                    <div>
+                        <div class="app-top">
+                            <img src="${app.icon}" class="app-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2589/2589175.png'">
+                            <div class="app-info">
+                                <h3>${app.name}</h3>
+                                <div class="app-dev">${app.dev} ✓</div>
+                                <div class="app-meta">
+                                    <span>${getAvgRating(app)}</span> •
+                                    <span>${app.size || '10 MB'}</span> •
+                                    <span>⬇ ${app.downloads || 0}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="app-desc">${app.desc}</p>
+                    </div>
+                    <a href="${app.link}" target="_blank" class="install-btn" onclick="event.stopPropagation(); countDownload('${app.id}')">Install (${app.size || 'APK'})</a>
+                </div>
+            `).join('');
+        }
+
+        window.countDownload = async (appId) => {
+            try {
+                await updateDoc(doc(db, "apps", appId), { downloads: increment(1) });
+                const target = allApps.find(a => a.id === appId);
+                if (target) target.downloads = (target.downloads || 0) + 1;
+                filterApps();
+            } catch (e) { console.log(e); }
+        };
+
+        window.openAppDetails = (appId) => {
+            const app = allApps.find(a => a.id === appId);
+            if (!app) return;
+
+            const screenshotsHTML = (app.screenshots && app.screenshots.length > 0)
+                ? `<div class="screenshots-row">${app.screenshots.map(url => `<img src="${url}">`).join('')}</div>`
+                : '';
+
+            const reviewsList = app.reviews || [];
+            const reviewsHTML = reviewsList.length > 0 
+                ? reviewsList.slice().reverse().map(r => `
+                    <div class="review-item">
+                        <strong>${r.user}</strong> • <span style="color:#fbbc04;">${"★".repeat(r.stars)}</span>
+                        <p style="margin-top:3px; color:#5f6368;">${r.comment}</p>
+                    </div>`).join('')
+                : `<p style="font-size:12px; color:#5f6368; margin-top:8px;">Abhi tak koi review nahi hai. Pehla review dein!</p>`;
+
+            const adminRemoveBtn = isAdminUser(auth.currentUser)
+                ? `<button class="danger" style="width:100%; margin-top:12px;" onclick="rejectApp('${app.id}'); closeModal('detailModal');">🛡️ Admin: Remove This App</button>`
+                : '';
+
+            document.getElementById('detailContent').innerHTML = `
+                <div class="modal-header">
+                    <h3>Verified App Details</h3>
+                    <span class="close-btn" onclick="closeModal('detailModal')">&times;</span>
+                </div>
+                <div class="app-top">
+                    <img src="${app.icon}" class="app-icon" style="width:74px; height:74px;">
+                    <div class="app-info">
+                        <h2 style="font-size:20px;">${app.name}</h2>
+                        <div class="app-dev">${app.dev} • 🛡️ Verified Safe</div>
+                        <div style="font-size:12px; color:#5f6368; margin-top:2px;">${app.category} • v${app.version || '1.0.0'}</div>
+                    </div>
+                </div>
+                <div class="detail-stats">
+                    <div class="stat-box"><strong>${getAvgRating(app)}</strong><span>${app.ratingCount || 0} reviews</span></div>
+                    <div class="stat-box"><strong>${app.size || '10 MB'}</strong><span>Size</span></div>
+                    <div class="stat-box"><strong>${app.ageRating || '3+'}</strong><span>Rated for</span></div>
+                    <div class="stat-box"><strong>${app.downloads || 0}+</strong><span>Downloads</span></div>
+                </div>
+                <a href="${app.link}" target="_blank" class="install-btn" style="padding:11px; font-size:15px; margin-bottom:14px;" onclick="countDownload('${app.id}')">Install Now</a>
+                ${screenshotsHTML}
+                <h4 style="margin-bottom:6px;">About this app</h4>
+                <p style="font-size:13px; color:#5f6368; line-height:1.5; margin-bottom:12px;">${app.desc}</p>
+                <p style="font-size:12px; color:#5f6368; margin-bottom:10px;"><strong>What's new (v${app.version || '1.0.0'}):</strong> ${app.whatsNew || 'Bug fixes and improvements'}</p>
+                <p style="font-size:12px; margin-bottom:12px;"><span class="policy-link" onclick="openModal('privacyModal')">Privacy Policy & Terms and Conditions</span></p>
+
+                <div class="review-box">
+                    <h4 style="margin-bottom:8px;">Ratings and Reviews</h4>
+                    <div class="row-2" style="margin-bottom:8px;">
+                        <input type="text" id="revUserName" placeholder="Aapka Naam" style="padding:7px; border:1px solid #dadce0; border-radius:6px; font-size:13px;">
+                        <select id="revStars" style="padding:7px; border:1px solid #dadce0; border-radius:6px; font-size:13px;">
+                            <option value="5">5 ★ (Excellent)</option>
+                            <option value="4">4 ★ (Good)</option>
+                            <option value="3">3 ★ (Average)</option>
+                            <option value="2">2 ★ (Poor)</option>
+                            <option value="1">1 ★ (Bad)</option>
+                        </select>
+                    </div>
+                    <textarea id="revComment" rows="2" placeholder="Is app ke baare mein apna review likhein..." style="width:100%; padding:7px; border:1px solid #dadce0; border-radius:6px; font-size:13px; margin-bottom:8px;"></textarea>
+                    <button onclick="submitReview('${app.id}')" style="width:100%;">Submit Review</button>
+                    <div style="margin-top:10px;">${reviewsHTML}</div>
+                </div>
+                ${adminRemoveBtn}
+            `;
+            openModal('detailModal');
+        };
+
+        window.submitReview = async (appId) => {
+            const user = document.getElementById('revUserName').value.trim() || "Zeroate User";
+            const stars = parseInt(document.getElementById('revStars').value);
+            const comment = document.getElementById('revComment').value.trim();
+            if (!comment) return alert("Kripya review likhein!");
+
+            const app = allApps.find(a => a.id === appId);
+            const updatedReviews = [...(app.reviews || []), { user, stars, comment }];
+
+            try {
+                await updateDoc(doc(db, "apps", appId), {
+                    reviews: updatedReviews,
+                    ratingSum: increment(stars),
+                    ratingCount: increment(1)
+                });
+                alert("Aapka review जुड़ गया है!");
+                await loadApps();
+                openAppDetails(appId);
+            } catch (e) {
+                alert("Review save karne mein error: " + e.message);
+            }
+        };
+
+        window.selectCategory = (cat, el) => {
+            selectedCategory = cat;
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            filterApps();
+        };
+
+        window.filterApps = () => {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            // Only show approved apps on public store
+            const filtered = allApps.filter(a => {
+                const isLive = a.status === "approved";
+                const matchCat = selectedCategory === 'All' || a.category === selectedCategory;
+                const matchText = a.name.toLowerCase().includes(term) || a.dev.toLowerCase().includes(term) || a.desc.toLowerCase().includes(term);
+                return isLive && matchCat && matchText;
+            });
+            renderApps(filtered);
+        };
+
+        loadStoreSettings();
+        loadApps();
+    </script>
+</body>
+</html>

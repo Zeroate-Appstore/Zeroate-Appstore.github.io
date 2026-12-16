@@ -1,410 +1,122 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zeroate App Store - Official App Hub</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #0f172a; color: #f8fafc; line-height: 1.6; }
-        header { background-color: #1e293b; padding: 14px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 10px; }
-        .brand-box { display: flex; align-items: center; gap: 12px; }
-        .brand-logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid #38bdf8; }
-        .brand { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #38bdf8; }
-        .tagline { font-size: 12px; color: #94a3b8; }
-        .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-        .btn { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 13px; transition: 0.2s; }
-        .btn-primary { background-color: #38bdf8; color: #0f172a; }
-        .btn-install { background-color: #10b981; color: #ffffff; font-weight: 700; }
-        .btn-outline { background-color: transparent; border: 1px solid #38bdf8; color: #38bdf8; }
-        .btn-danger { background-color: #ef4444; color: white; }
-        .controls { max-width: 1100px; margin: 22px auto 10px; padding: 0 20px; }
-        .search-bar { width: 100%; padding: 12px 18px; border-radius: 12px; border: 1px solid #334155; background-color: #1e293b; color: white; font-size: 15px; margin-bottom: 14px; outline: none; }
-        .categories { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
-        .cat-chip { padding: 6px 16px; border-radius: 20px; background-color: #1e293b; border: 1px solid #334155; color: #cbd5e1; font-size: 13px; cursor: pointer; white-space: nowrap; }
-        .cat-chip.active { background-color: #38bdf8; color: #0f172a; font-weight: bold; border-color: #38bdf8; }
-        .container { max-width: 1100px; margin: 18px auto 60px; padding: 0 20px; min-height: 45vh; }
-        .section-title { font-size: 20px; margin-bottom: 20px; border-left: 4px solid #38bdf8; padding-left: 12px; }
-        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-        .app-card { background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-        .app-header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-        .app-icon-img { width: 60px; height: 60px; border-radius: 14px; object-fit: cover; border: 1px solid #475569; flex-shrink: 0; background: #0f172a; }
-        .app-icon-fallback { width: 60px; height: 60px; background: linear-gradient(135deg, #38bdf8, #818cf8); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; color: #0f172a; flex-shrink: 0; }
-        .app-badge { display: inline-block; font-size: 11px; background: #0f172a; color: #38bdf8; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
-        .stats-bar { display: flex; justify-content: space-between; background: #0f172a; padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; color: #cbd5e1; border: 1px solid #334155; }
-        .app-desc { color: #cbd5e1; font-size: 14px; margin-bottom: 12px; }
-        .dev-name { font-size: 12px; color: #38bdf8; margin-bottom: 14px; font-weight: 600; }
-        .card-actions { display: flex; gap: 10px; }
-        .btn-install-link { flex: 2; text-align: center; background-color: #10b981; color: #ffffff; text-decoration: none; font-weight: bold; padding: 10px; border-radius: 10px; font-size: 14px; }
-        .btn-review { flex: 1; background-color: #334155; color: #f8fafc; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px; }
-        .empty-state { text-align: center; padding: 50px 20px; background: #1e293b; border-radius: 16px; border: 1px dashed #475569; color: #94a3b8; grid-column: 1 / -1; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; padding: 15px; }
-        .modal.show { display: flex; }
-        .modal-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 22px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .close-btn { background: none; border: none; color: #94a3b8; font-size: 26px; cursor: pointer; }
-        .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 14px; }
-        .google-btn { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: white; color: #0f172a; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .review-item { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #334155; }
-        .review-top { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-        .review-text { font-size: 14px; color: #e2e8f0; }
-        .policy-section { max-width: 1100px; margin: 40px auto; padding: 25px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; font-size: 14px; color: #cbd5e1; }
-        .policy-section h3 { color: #38bdf8; margin-bottom: 10px; }
-        footer { background-color: #0b1120; text-align: center; padding: 30px 20px; border-top: 1px solid #1e293b; font-size: 13px; color: #94a3b8; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeroate App Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#0f172a;color:#f8fafc;line-height:1.5}
+header{background:#1e293b;padding:12px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;position:sticky;top:0;z-index:100}
+.brand-box{display:flex;align-items:center;gap:10px}
+.brand-logo{width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid #38bdf8}
+.brand{font-size:20px;font-weight:800;color:#38bdf8}
+.btn{padding:8px 14px;border-radius:8px;border:none;font-weight:700;cursor:pointer;font-size:13px}
+.btn-p{background:#38bdf8;color:#0f172a}
+.btn-g{background:#10b981;color:#fff}
+.btn-o{background:transparent;border:1px solid #38bdf8;color:#38bdf8}
+.btn-r{background:#ef4444;color:#fff}
+.controls{max-width:1000px;margin:20px auto 10px;padding:0 16px}
+.search{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:12px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.chip{padding:6px 14px;border-radius:20px;background:#1e293b;border:1px solid #334155;color:#cbd5e1;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.active{background:#38bdf8;color:#0f172a;font-weight:700}
+.container{max-width:1000px;margin:15px auto 50px;padding:0 16px;min-height:40vh}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.c-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.c-img{width:54px;height:54px;border-radius:12px;object-fit:cover;background:#0f172a}
+.c-ico{width:54px;height:54px;border-radius:12px;background:#38bdf8;color:#0f172a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.badge{font-size:11px;background:#0f172a;color:#38bdf8;padding:2px 8px;border-radius:6px}
+.stats{display:flex;justify-content:space-between;background:#0f172a;padding:6px 10px;border-radius:8px;margin:10px 0;font-size:12px}
+.c-act{display:flex;gap:8px;margin-top:12px}
+.btn-ins{flex:2;text-align:center;background:#10b981;color:#fff;text-decoration:none;font-weight:700;padding:9px;border-radius:8px;font-size:14px}
+.btn-rev{flex:1;background:#334155;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px}
+.empty{text-align:center;padding:40px;background:#1e293b;border-radius:14px;border:1px dashed #475569;color:#94a3b8;grid-column:1/-1}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:200;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.m-box{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
+.m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff}
+.g-btn{width:100%;padding:10px;border-radius:8px;border:none;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;margin-top:8px}
+.rev-item{background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;font-size:13px}
+.policy{max-width:1000px;margin:30px auto;padding:20px;background:#1e293b;border-radius:14px;font-size:13px;color:#cbd5e1}
+footer{background:#0b1120;text-align:center;padding:25px;font-size:12px;color:#94a3b8}
+</style>
 </head>
 <body>
+<header>
+  <div class="brand-box">
+    <img src="image_19e0c42f.jpg" class="brand-logo" alt="Logo">
+    <div><div class="brand">ZEROATE</div><div style="font-size:11px;color:#94a3b8">Official App Store</div></div>
+  </div>
+  <div id="navAct"><button class="btn btn-p" onclick="openM('loginM')">Login</button></div>
+</header>
 
-    <header>
-        <div class="brand-box">
-            <img src="image_19e0c42f.jpg" alt="Zeroate Logo" class="brand-logo">
-            <div>
-                <div class="brand">ZEROATE</div>
-                <div class="tagline">Official App Store</div>
-            </div>
-        </div>
-        <div class="nav-actions" id="navActions">
-            <button class="btn btn-primary" onclick="openModal('loginModal')">Login / Publish</button>
-        </div>
-    </header>
+<div class="controls">
+  <input type="text" id="qSearch" class="search" placeholder="Search apps, games, tools..." onkeyup="render()">
+  <div class="cats">
+    <div class="chip active" onclick="setCat('All',this)">All Apps</div>
+    <div class="chip" onclick="setCat('Tools',this)">Tools</div>
+    <div class="chip" onclick="setCat('Education',this)">Education</div>
+    <div class="chip" onclick="setCat('Events & Lifestyle',this)">Events & Lifestyle</div>
+    <div class="chip" onclick="setCat('Games',this)">Games</div>
+  </div>
+</div>
 
-    <div class="controls">
-        <input type="text" id="searchInput" class="search-bar" placeholder="Search apps, games, tools..." onkeyup="filterApps()">
-        <div class="categories">
-            <div class="cat-chip active" onclick="selectCategory('All', this)">All Apps</div>
-            <div class="cat-chip" onclick="selectCategory('Tools', this)">Tools</div>
-            <div class="cat-chip" onclick="selectCategory('Education', this)">Education</div>
-            <div class="cat-chip" onclick="selectCategory('Events & Lifestyle', this)">Events & Lifestyle</div>
-            <div class="cat-chip" onclick="selectCategory('Games', this)">Games</div>
-            <div class="cat-chip" onclick="selectCategory('Entertainment', this)">Entertainment</div>
-        </div>
-    </div>
+<main class="container"><div id="grid" class="grid"><div class="empty">Loading...</div></div></main>
 
-    <main class="container">
-        <h2 class="section-title">Published Applications</h2>
-        <div id="appGrid" class="app-grid">
-            <div class="empty-state">Loading applications...</div>
-        </div>
-    </main>
+<section class="policy">
+  <h3 style="color:#38bdf8;margin-bottom:6px">Privacy Policy & Guidelines</h3>
+  <p>Zeroate App Store collects basic login info to verify developers and manage app reviews. Developers are responsible for their listed APK links. © 2026 Zeroate App Store (Hardik Maurya).</p>
+</section>
+<footer>© 2026 Zeroate App Store • Owned by Hardik Maurya</footer>
 
-    <section class="policy-section" id="privacy">
-        <h3>Privacy Policy & Developer Guidelines</h3>
-        <p><strong>1. User & Developer Privacy:</strong> Zeroate App Store collects only basic account details (email and developer studio name) via secure authentication to verify developers and allow users to rate applications. We never sell user data.</p>
-        <p style="margin-top: 8px;"><strong>2. App Safety Policy:</strong> Registered developers are solely responsible for the APK packages and links they list. Harmful or pirated apps are strictly prohibited.</p>
-        <p style="margin-top: 8px;"><strong>3. Installation Notice:</strong> Clicking "Install" downloads the official APK file directly to your device. Tap the downloaded file and allow installation from your browser to complete setup.</p>
-    </section>
+<div class="modal" id="loginM">
+  <div class="m-box">
+    <div class="m-head"><h3>Login to Zeroate Store</h3></div>
+    <div class="fg"><label>Email</label><input type="email" id="uEmail" placeholder="email@example.com"></div>
+    <div class="fg"><label>Password (min 6 chars)</label><input type="password" id="uPass" placeholder="••••••"></div>
+    <button class="btn btn-p" style="width:100%;margin-bottom:6px" onclick="doLogin()">Login</button>
+    <button class="btn btn-o" style="width:100%" onclick="doSignup()">Create Account</button>
+    <button class="g-btn" onclick="doGoogle()">Continue with Google</button>
+  </div>
+</div>
 
-    <footer>
-        <p><strong>© 2026 Zeroate App Store. All Rights Reserved.</strong></p>
-        <p>The name 'Zeroate', 'Zeroate App Store', and the associated logo are the intellectual property of Hardik Maurya.</p>
-    </footer>
+<div class="modal" id="devM">
+  <div class="m-box">
+    <div class="m-head"><h3>Developer Account</h3><button style="background:none;border:none;color:#fff;font-size:22px" onclick="closeM('devM')">&times;</button></div>
+    <div class="fg"><label>Studio / Developer Name *</label><input type="text" id="dName" placeholder="e.g. Zeroate Studio"></div>
+    <div class="fg"><label>Contact Email *</label><input type="text" id="dMail" placeholder="contact@zeroate.in"></div>
+    <button class="btn btn-p" style="width:100%" onclick="saveDev()">Activate Developer Account</button>
+  </div>
+</div>
 
-    <div class="modal" id="loginModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3>Login to Zeroate</h3>
-                <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
-            </div>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="authEmail" placeholder="developer@example.com">
-            </div>
-            <div class="form-group">
-                <label>Password (min 6 characters)</label>
-                <input type="password" id="authPass" placeholder="••••••••">
-            </div>
-            <button class="btn btn-primary" style="width:100%; margin-bottom:8px;" onclick="emailLogin()">Login with Email</button>
-            <button class="btn btn-outline" style="width:100%;" onclick="emailSignup()">Create New Account</button>
-            <button class="google-btn" onclick="googleLogin()">Continue with Google</button>
-        </div>
-    </div>
+<div class="modal" id="pubM">
+  <div class="m-box">
+    <div class="m-head"><h3>List New App</h3><button style="background:none;border:none;color:#fff;font-size:22px" onclick="closeM('pubM')">&times;</button></div>
+    <div class="fg"><label>App Name *</label><input type="text" id="aName" placeholder="EventSaathi"></div>
+    <div class="fg"><label>App Icon URL (Photo Link)</label><input type="url" id="aIcon" placeholder="https://..."></div>
+    <div class="fg"><label>Category *</label><select id="aCat"><option>Tools</option><option>Education</option><option>Events & Lifestyle</option><option>Games</option></select></div>
+    <div class="fg"><label>Size & Version *</label><input type="text" id="aMeta" placeholder="15 MB • v1.0"></div>
+    <div class="fg"><label>Direct APK Link *</label><input type="url" id="aLink" placeholder="https://github.com..."></div>
+    <div class="fg"><label>Description *</label><textarea id="aDesc" rows="2"></textarea></div>
+    <button class="btn btn-g" style="width:100%" onclick="pubApp()">Publish App</button>
+  </div>
+</div>
 
-    <div class="modal" id="devAccountModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3>Create Developer Account</h3>
-                <button class="close-btn" onclick="closeModal('devAccountModal')">&times;</button>
-            </div>
-            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 14px;">Set up your official Developer Studio name before publishing apps on Zeroate.</p>
-            <div class="form-group">
-                <label>Developer / Studio Name *</label>
-                <input type="text" id="devStudioName" placeholder="e.g. Zeroate Studio">
-            </div>
-            <div class="form-group">
-                <label>Developer Website or Contact Email *</label>
-                <input type="text" id="devContact" placeholder="e.g. contact@zeroate.in">
-            </div>
-            <button class="btn btn-primary" style="width:100%;" onclick="saveDevAccount()">Activate Developer Account</button>
-        </div>
-    </div>
+<div class="modal" id="revM">
+  <div class="m-box">
+    <div class="m-head"><h3 id="rTitle">Reviews</h3><button style="background:none;border:none;color:#fff;font-size:22px" onclick="closeM('revM')">&times;</button></div>
+    <div id="rList" style="max-height:180px;overflow-y:auto;margin-bottom:10px"></div>
+    <div class="fg"><select id="rStar"><option value="5">★★★★★ (5)</option><option value="4">★★★★☆ (4)</option><option value="3">★★★☆☆ (3)</option><option value="2">★★☆☆☆ (2)</option><option value="1">★☆☆☆☆ (1)</option></select></div>
+    <div class="fg"><input type="text" id="rText" placeholder="Write a review..."></div>
+    <button class="btn btn-p" style="width:100%" onclick="addRev()">Submit Review</button>
+  </div>
+</div>
 
-    <div class="modal" id="publishModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3>List New App</h3>
-                <button class="close-btn" onclick="closeModal('publishModal')">&times;</button>
-            </div>
-            <div class="form-group">
-                <label>App Name *</label>
-                <input type="text" id="appName" placeholder="e.g. EventSaathi">
-            </div>
-            <div class="form-group">
-                <label>App Icon / Photo Link (Image URL)</label>
-                <input type="url" id="appIconUrl" placeholder="https://example.com">
-            </div>
-            <div class="form-group">
-                <label>Category *</label>
-                <select id="appCategory">
-                    <option value="Tools">Tools</option>
-                    <option value="Education">Education</option>
-                    <option value="Events & Lifestyle">Events & Lifestyle</option>
-                    <option value="Games">Games</option>
-                    <option value="Entertainment">Entertainment</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>App Size & Version *</label>
-                <input type="text" id="appMeta" placeholder="e.g. 15 MB • Version 1.0">
-            </div>
-            <div class="form-group">
-                <label>Direct APK File Link *</label>
-                <input type="url" id="appLink" placeholder="https://github.com...">
-            </div>
-            <div class="form-group">
-                <label>Full App Description *</label>
-                <textarea id="appDesc" rows="3" placeholder="Explain features of your app..."></textarea>
-            </div>
-            <button class="btn btn-install" style="width:100%; padding:12px;" onclick="publishApp()">Publish App on Store</button>
-        </div>
-    </div>
-
-    <div class="modal" id="reviewModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3 id="reviewModalTitle">Ratings & Reviews</h3>
-                <button class="close-btn" onclick="closeModal('reviewModal')">&times;</button>
-            </div>
-            <div id="reviewsList" style="margin-bottom: 16px; max-height: 200px; overflow-y: auto;"></div>
-            <hr style="border-color: #334155; margin-bottom: 14px;">
-            <div class="form-group">
-                <label>Your Rating</label>
-                <select id="reviewRating">
-                    <option value="5">★★★★★ (5 - Excellent)</option>
-                    <option value="4">★★★★☆ (4 - Good)</option>
-                    <option value="3">★★★☆☆ (3 - Average)</option>
-                    <option value="2">★★☆☆☆ (2 - Poor)</option>
-                    <option value="1">★☆☆☆☆ (1 - Bad)</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Write a Review</label>
-                <input type="text" id="reviewComment" placeholder="Share your experience...">
-            </div>
-            <button class="btn btn-primary" style="width:100%;" onclick="submitReview()">Submit Review</button>
-        </div>
-    </div>
-    <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://gstatic.com";
-        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, arrayUnion, query, orderBy, serverTimestamp } from "https://gstatic.com";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyAnj9eYsyMy3i88yvN63YAlKmhlqTi8GCI",
-            authDomain: "https://firebaseapp.com",
-            projectId: "zeroate-appstore",
-            storageBucket: "zeroate-appstore.firebasestorage.app",
-            messagingSenderId: "452468472442",
-            appId: "1:452468472442:web:c4a7f209eec68e00e359c3",
-            measurementId: "G-SJ1VTP0ELZ"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        let allApps = [];
-        let selectedCategory = 'All';
-        let currentReviewAppId = null;
-        let currentDevProfile = null;
-
-        onAuthStateChanged(auth, async (user) => {
-            const nav = document.getElementById('navActions');
-            if (user) {
-                const devSnap = await getDoc(doc(db, "developers", user.uid));
-                if (devSnap.exists()) {
-                    currentDevProfile = devSnap.data();
-                    nav.innerHTML = `<button class="btn btn-install" onclick="openModal('publishModal')">+ List App</button> <button class="btn btn-danger" onclick="logoutUser()">Logout</button>`;
-                } else {
-                    currentDevProfile = null;
-                    nav.innerHTML = `<button class="btn btn-primary" onclick="openModal('devAccountModal')">Create Developer Account</button> <button class="btn btn-danger" onclick="logoutUser()">Logout</button>`;
-                }
-            } else {
-                currentDevProfile = null;
-                nav.innerHTML = `<button class="btn btn-primary" onclick="openModal('loginModal')">Login / Publish</button>`;
-            }
-        });
-
-        window.emailLogin = async () => {
-            const email = document.getElementById('authEmail').value;
-            const pass = document.getElementById('authPass').value;
-            try { await signInWithEmailAndPassword(auth, email, pass); closeModal('loginModal'); } 
-            catch (e) { alert("Login Error: " + e.message); }
-        };
-
-        window.emailSignup = async () => {
-            const email = document.getElementById('authEmail').value;
-            const pass = document.getElementById('authPass').value;
-            try { await createUserWithEmailAndPassword(auth, email, pass); alert("Account created! Now set up your Developer Account."); closeModal('loginModal'); } 
-            catch (e) { alert("Signup Error: " + e.message); }
-        };
-
-        window.googleLogin = async () => {
-            try { await signInWithPopup(auth, new GoogleAuthProvider()); closeModal('loginModal'); } 
-            catch (e) { alert("Google Login Error: " + e.message); }
-        };
-
-        window.logoutUser = () => signOut(auth);
-
-        window.saveDevAccount = async () => {
-            const user = auth.currentUser;
-            if (!user) return;
-            const studio = document.getElementById('devStudioName').value.trim();
-            const contact = document.getElementById('devContact').value.trim();
-            if (!studio || !contact) return alert("Please fill Developer Studio Name and Contact!");
-
-            try {
-                await setDoc(doc(db, "developers", user.uid), {
-                    studioName: studio,
-                    contactEmail: contact,
-                    uid: user.uid,
-                    createdAt: serverTimestamp()
-                });
-                alert("Developer Account Activated! You can now list apps.");
-                closeModal('devAccountModal');
-                location.reload();
-            } catch (e) { alert("Error: " + e.message); }
-        };
-
-        window.publishApp = async () => {
-            const user = auth.currentUser;
-            if (!user || !currentDevProfile) return alert("Please create a Developer Account first!");
-            const name = document.getElementById('appName').value.trim();
-            const iconUrl = document.getElementById('appIconUrl').value.trim();
-            const category = document.getElementById('appCategory').value;
-            const meta = document.getElementById('appMeta').value.trim();
-            const link = document.getElementById('appLink').value.trim();
-            const desc = document.getElementById('appDesc').value.trim();
-            if (!name || !meta || !link || !desc) return alert("Please fill all required fields!");
-
-            try {
-                await addDoc(collection(db, "apps"), {
-                    name, iconUrl, category, meta, link, desc,
-                    developer: currentDevProfile.studioName,
-                    downloads: 0,
-                    reviews: [],
-                    createdAt: serverTimestamp()
-                });
-                alert("Your app is now live on Zeroate App Store!");
-                closeModal('publishModal');
-                loadApps();
-            } catch (e) { alert("Error: " + e.message); }
-        };
-
-        window.trackDownload = async (appId) => {
-            try {
-                await updateDoc(doc(db, "apps", appId), { downloads: increment(1) });
-                loadApps();
-            } catch (e) { console.error(e); }
-        };
-
-        window.openReviews = (appId) => {
-            currentReviewAppId = appId;
-            const appData = allApps.find(a => a.id === appId);
-            document.getElementById('reviewModalTitle').innerText = `${appData.name} - Reviews`;
-            const list = document.getElementById('reviewsList');
-            const revs = appData.reviews || [];
-            if (revs.length === 0) {
-                list.innerHTML = `<p style="color:#94a3b8; font-size:13px; text-align:center;">No reviews yet. Be the first to review!</p>`;
-            } else {
-                list.innerHTML = revs.slice().reverse().map(r => `<div class="review-item"><div class="review-top"><strong>${r.user}</strong><span style="color:#fbbf24;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span></div><div class="review-text">${r.comment}</div></div>`).join('');
-            }
-            openModal('reviewModal');
-        };
-
-        window.submitReview = async () => {
-            const user = auth.currentUser;
-            if (!user) return alert("Please login first to submit a review!");
-            const rating = parseInt(document.getElementById('reviewRating').value);
-            const comment = document.getElementById('reviewComment').value.trim();
-            if (!comment) return alert("Please write a short review!");
-
-            try {
-                await updateDoc(doc(db, "apps", currentReviewAppId), {
-                    reviews: arrayUnion({
-                        user: currentDevProfile ? currentDevProfile.studioName : (user.displayName || user.email.split('@')[0]),
-                        rating,
-                        comment
-                    })
-                });
-                document.getElementById('reviewComment').value = '';
-                alert("Review submitted!");
-                await loadApps();
-                openReviews(currentReviewAppId);
-            } catch (e) { alert("Error: " + e.message); }
-        };
-
-        async function loadApps() {
-            const grid = document.getElementById('appGrid');
-            try {
-                const q = query(collection(db, "apps"), orderBy("createdAt", "desc"));
-                const snapshot = await getDocs(q);
-                allApps = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderApps();
-            } catch (e) {
-                grid.innerHTML = `<div class="empty-state">No apps listed yet. Login and create a Developer Account to list the first app!</div>`;
-            }
-        }
-
-        function renderApps() {
-            const grid = document.getElementById('appGrid');
-            const search = document.getElementById('searchInput').value.toLowerCase();
-            const filtered = allApps.filter(a => {
-                const matchCat = selectedCategory === 'All' || a.category === selectedCategory;
-                const matchSearch = a.name.toLowerCase().includes(search) || a.desc.toLowerCase().includes(search);
-                return matchCat && matchSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="empty-state">No applications listed yet. Login and click "+ List App" to publish!</div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(app => {
-                const revs = app.reviews || [];
-                const avgRating = revs.length ? (revs.reduce((s, r) => s + r.rating, 0) / revs.length).toFixed(1) : "New";
-                const iconHtml = app.iconUrl 
-                    ? `<img src="${app.iconUrl}" alt="${app.name}" class="app-icon-img">` 
-                    : `<div class="app-icon-fallback">${app.name.substring(0,2).toUpperCase()}</div>`;
-                
-                return `<div class="app-card"><div><div class="app-header">${iconHtml}<div><h3>${app.name}</h3><div style="font-size:12px; color:#94a3b8;">${app.meta}</div><span class="app-badge">${app.category}</span></div></div><div class="dev-name">Developer: ${app.developer}</div><div class="stats-bar"><span style="color:#fbbf24; font-weight:bold;">★ ${avgRating} (${revs.length})</span><span>⬇️ <strong>${app.downloads || 0}</strong> Installs</span></div><p class="app-desc">${app.desc}</p></div><div class="card-actions"><a href="${app.link}" target="_blank" onclick="trackDownload('${app.id}')" class="btn-install-link">Install</a><button onclick="openReviews('${app.id}')" class="btn-review">Reviews</button></div></div>`;
-            }).join('');
-        }
-
-        window.filterApps = renderApps;
-        window.selectCategory = (cat, el) => {
-            selectedCategory = cat;
-            document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-            el.classList.add('active');
-            renderApps();
-        };
-        window.openModal = (id) => document.getElementById(id).classList.add('show');
-        window.closeModal = (id) => document.getElementById(id).classList.remove('show');
-
-        loadApps();
-    </script>
-</body>
-</html>
 <script type="module">
 import { initializeApp } from "https://gstatic.com";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://gstatic.com";
@@ -416,106 +128,55 @@ const firebaseConfig = {
   projectId: "zeroate-appstore",
   storageBucket: "zeroate-appstore.firebasestorage.app",
   messagingSenderId: "452468472442",
-  appId: "1:452468472442:web:c4a7f209eec68e00e359c3",
-  measurementId: "G-SJ1VTP0ELZ"
+  appId: "1:452468472442:web:c4a7f209eec68e00e359c3"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-let allApps = [], selectedCategory = 'All', currentReviewAppId = null, currentDevProfile = null, isLoggedIn = false;
+let apps = [], curCat = 'All', curAppId = null, devProf = null;
 
-const closeX = document.querySelector('#loginModal .close-btn');
-if (closeX) closeX.style.display = 'none';
+window.openM = (id) => document.getElementById(id).classList.add('show');
+window.closeM = (id) => document.getElementById(id).classList.remove('show');
 
-window.openModal = (id) => document.getElementById(id).classList.add('show');
-window.closeModal = (id) => { if (id === 'loginModal' && !isLoggedIn) return; document.getElementById(id).classList.remove('show'); };
-
-onAuthStateChanged(auth, async (user) => {
-  const nav = document.getElementById('navActions');
-  if (user) {
-    isLoggedIn = true;
-    document.getElementById('loginModal').classList.remove('show');
-    const devSnap = await getDoc(doc(db, "developers", user.uid));
-    if (devSnap.exists()) {
-      currentDevProfile = devSnap.data();
-      nav.innerHTML = `<button class="btn btn-install" onclick="openModal('publishModal')">+ List App</button> <button class="btn btn-danger" onclick="logoutUser()">Logout</button>`;
+onAuthStateChanged(auth, async (u) => {
+  const nav = document.getElementById('navAct');
+  if (u) {
+    closeM('loginM');
+    const snap = await getDoc(doc(db, "developers", u.uid));
+    if (snap.exists()) {
+      devProf = snap.data();
+      nav.innerHTML = `<button class="btn btn-g" onclick="openM('pubM')">+ List App</button> <button class="btn btn-r" onclick="doOut()">Logout</button>`;
     } else {
-      currentDevProfile = null;
-      nav.innerHTML = `<button class="btn btn-primary" onclick="openModal('devAccountModal')">Create Developer Account</button> <button class="btn btn-danger" onclick="logoutUser()">Logout</button>`;
+      devProf = null;
+      nav.innerHTML = `<button class="btn btn-p" onclick="openM('devM')">Create Dev Account</button> <button class="btn btn-r" onclick="doOut()">Logout</button>`;
     }
-    loadApps();
+    load();
   } else {
-    isLoggedIn = false;
-    nav.innerHTML = `<button class="btn btn-primary" onclick="openModal('loginModal')">Login Required</button>`;
-    openModal('loginModal');
-  }
-});
-
-window.emailLogin = async () => {
-  try { await signInWithEmailAndPassword(auth, document.getElementById('authEmail').value.trim(), document.getElementById('authPass').value); }
-  catch (e) { alert("Login Error: " + e.message); }
-};
-window.emailSignup = async () => {
-  try { await createUserWithEmailAndPassword(auth, document.getElementById('authEmail').value.trim(), document.getElementById('authPass').value); alert("Account created!"); }
-  catch (e) { alert("Signup Error: " + e.message); }
-};
-window.googleLogin = async () => {
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) { alert("Google Login Error: " + e.message); }
-};
-window.logoutUser = () => signOut(auth);
-
-window.saveDevAccount = async () => {
-  const user = auth.currentUser, studio = document.getElementById('devStudioName').value.trim(), contact = document.getElementById('devContact').value.trim();
-  if (!user || !studio || !contact) return alert("Please fill all details!");
-  await setDoc(doc(db, "developers", user.uid), { studioName: studio, contactEmail: contact, uid: user.uid, createdAt: serverTimestamp() });
-  alert("Developer Account Activated!"); location.reload();
 };
 
-window.publishApp = async () => {
-  const user = auth.currentUser;
-  if (!user || !currentDevProfile) return alert("Create Developer Account first!");
-  const name = document.getElementById('appName').value.trim(), iconUrl = document.getElementById('appIconUrl').value.trim(), category = document.getElementById('appCategory').value, meta = document.getElementById('appMeta').value.trim(), link = document.getElementById('appLink').value.trim(), desc = document.getElementById('appDesc').value.trim();
-  if (!name || !meta || !link || !desc) return alert("Fill all required fields!");
-  await addDoc(collection(db, "apps"), { name, iconUrl, category, meta, link, desc, developer: currentDevProfile.studioName, downloads: 0, reviews: [], createdAt: serverTimestamp() });
-  alert("App published!"); closeModal('publishModal'); loadApps();
-};
-
-window.trackDownload = async (id) => { await updateDoc(doc(db, "apps", id), { downloads: increment(1) }); loadApps(); };
-
-window.openReviews = (id) => {
-  currentReviewAppId = id;
-  const appData = allApps.find(a => a.id === id);
-  document.getElementById('reviewModalTitle').innerText = `${appData.name} - Reviews`;
-  const revs = appData.reviews || [];
-  document.getElementById('reviewsList').innerHTML = revs.length ? revs.slice().reverse().map(r => `<div class="review-item"><div class="review-top"><strong>${r.user}</strong><span style="color:#fbbf24;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div><div class="review-text">${r.comment}</div></div>`).join('') : `<p style="color:#94a3b8;font-size:13px;text-align:center;">No reviews yet!</p>`;
-  openModal('reviewModal');
-};
-
-window.submitReview = async () => {
-  const user = auth.currentUser, rating = parseInt(document.getElementById('reviewRating').value), comment = document.getElementById('reviewComment').value.trim();
-  if (!user || !comment) return alert("Write a review first!");
-  await updateDoc(doc(db, "apps", currentReviewAppId), { reviews: arrayUnion({ user: currentDevProfile ? currentDevProfile.studioName : user.email.split('@')[0], rating, comment }) });
-  document.getElementById('reviewComment').value = ''; await loadApps(); openReviews(currentReviewAppId);
-};
-
-async function loadApps() {
-  const snap = await getDocs(query(collection(db, "apps"), orderBy("createdAt", "desc")));
-  allApps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  renderApps();
+async function load() {
+  const snap = await getDocs(query(collection(db, "apps"), orderBy("ts", "desc")));
+  apps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  render();
 }
 
-function renderApps() {
-  const grid = document.getElementById('appGrid'), search = document.getElementById('searchInput').value.toLowerCase();
-  const filtered = allApps.filter(a => (selectedCategory === 'All' || a.category === selectedCategory) && (a.name.toLowerCase().includes(search) || a.desc.toLowerCase().includes(search)));
-  grid.innerHTML = filtered.length ? filtered.map(app => {
-    const revs = app.reviews || [], avg = revs.length ? (revs.reduce((s, r) => s + r.rating, 0) / revs.length).toFixed(1) : "New";
-    const icon = app.iconUrl ? `<img src="${app.iconUrl}" class="app-icon-img">` : `<div class="app-icon-fallback">${app.name.substring(0,2).toUpperCase()}</div>`;
-    return `<div class="app-card"><div><div class="app-header">${icon}<div><h3>${app.name}</h3><div style="font-size:12px;color:#94a3b8;">${app.meta}</div><span class="app-badge">${app.category}</span></div></div><div class="dev-name">Developer: ${app.developer}</div><div class="stats-bar"><span style="color:#fbbf24;font-weight:bold;">★ ${avg} (${revs.length})</span><span>⬇️ <strong>${app.downloads || 0}</strong> Installs</span></div><p class="app-desc">${app.desc}</p></div><div class="card-actions"><a href="${app.link}" target="_blank" onclick="trackDownload('${app.id}')" class="btn-install-link">Install</a><button onclick="openReviews('${app.id}')" class="btn-review">Reviews</button></div></div>`;
-  }).join('') : `<div class="empty-state">No apps listed yet. Click "+ List App" to publish!</div>`;
-}
+window.render = () => {
+  const g = document.getElementById('grid'), q = document.getElementById('qSearch').value.toLowerCase();
+  const f = apps.filter(a => (curCat === 'All' || a.cat === curCat) && a.name.toLowerCase().includes(q));
+  g.innerHTML = f.length ? f.map(a => {
+    const r = a.rev || [], avg = r.length ? (r.reduce((x, y) => x + y.s, 0) / r.length).toFixed(1) : "New";
+    const ic = a.icon ? `<img src="${a.icon}" class="c-img">` : `<div class="c-ico">${a.name.slice(0,2).toUpperCase()}</div>`;
+    return `<div class="card"><div><div class="c-head">${ic}<div><h3>${a.name}</h3><div style="font-size:12px;color:#94a3b8">${a.meta}</div><span class="badge">${a.cat}</span></div></div><div style="font-size:12px;color:#38bdf8;font-weight:700">By ${a.dev}</div><div class="stats"><span style="color:#fbbf24">★ ${avg} (${r.length})</span><span>⬇️ ${a.dl || 0} Installs</span></div><p style="font-size:13px;color:#cbd5e1">${a.desc}</p></div><div class="c-act"><a href="${a.link}" target="_blank" onclick="hitDl('${a.id}')" class="btn-ins">Install</a><button onclick="openRev('${a.id}')" class="btn-rev">Reviews</button></div></div>`;
+  }).join('') : `<div class="empty">No apps listed yet. Create a Dev Account and click "+ List App"!</div>`;
+};
 
-window.filterApps = renderApps;
-window.selectCategory = (cat, el) => { selectedCategory = cat; document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); renderApps(); };
+window.setCat = (c, el) => {
+  curCat = c;
+  document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  render();
+};
 </script>
+</body>
+</html>

@@ -405,3 +405,117 @@
     </script>
 </body>
 </html>
+<script type="module">
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://gstatic.com";
+import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, arrayUnion, query, orderBy, serverTimestamp } from "https://gstatic.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAnj9eYsyMy3i88yvN63YAlKmhlqTi8GCI",
+  authDomain: "https://firebaseapp.com",
+  projectId: "zeroate-appstore",
+  storageBucket: "zeroate-appstore.firebasestorage.app",
+  messagingSenderId: "452468472442",
+  appId: "1:452468472442:web:c4a7f209eec68e00e359c3",
+  measurementId: "G-SJ1VTP0ELZ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let allApps = [], selectedCategory = 'All', currentReviewAppId = null, currentDevProfile = null, isLoggedIn = false;
+
+const closeX = document.querySelector('#loginModal .close-btn');
+if (closeX) closeX.style.display = 'none';
+
+window.openModal = (id) => document.getElementById(id).classList.add('show');
+window.closeModal = (id) => { if (id === 'loginModal' && !isLoggedIn) return; document.getElementById(id).classList.remove('show'); };
+
+onAuthStateChanged(auth, async (user) => {
+  const nav = document.getElementById('navActions');
+  if (user) {
+    isLoggedIn = true;
+    document.getElementById('loginModal').classList.remove('show');
+    const devSnap = await getDoc(doc(db, "developers", user.uid));
+    if (devSnap.exists()) {
+      currentDevProfile = devSnap.data();
+      nav.innerHTML = `<button class="btn btn-install" onclick="openModal('publishModal')">+ List App</button> <button class="btn btn-danger" onclick="logoutUser()">Logout</button>`;
+    } else {
+      currentDevProfile = null;
+      nav.innerHTML = `<button class="btn btn-primary" onclick="openModal('devAccountModal')">Create Developer Account</button> <button class="btn btn-danger" onclick="logoutUser()">Logout</button>`;
+    }
+    loadApps();
+  } else {
+    isLoggedIn = false;
+    nav.innerHTML = `<button class="btn btn-primary" onclick="openModal('loginModal')">Login Required</button>`;
+    openModal('loginModal');
+  }
+});
+
+window.emailLogin = async () => {
+  try { await signInWithEmailAndPassword(auth, document.getElementById('authEmail').value.trim(), document.getElementById('authPass').value); }
+  catch (e) { alert("Login Error: " + e.message); }
+};
+window.emailSignup = async () => {
+  try { await createUserWithEmailAndPassword(auth, document.getElementById('authEmail').value.trim(), document.getElementById('authPass').value); alert("Account created!"); }
+  catch (e) { alert("Signup Error: " + e.message); }
+};
+window.googleLogin = async () => {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { alert("Google Login Error: " + e.message); }
+};
+window.logoutUser = () => signOut(auth);
+
+window.saveDevAccount = async () => {
+  const user = auth.currentUser, studio = document.getElementById('devStudioName').value.trim(), contact = document.getElementById('devContact').value.trim();
+  if (!user || !studio || !contact) return alert("Please fill all details!");
+  await setDoc(doc(db, "developers", user.uid), { studioName: studio, contactEmail: contact, uid: user.uid, createdAt: serverTimestamp() });
+  alert("Developer Account Activated!"); location.reload();
+};
+
+window.publishApp = async () => {
+  const user = auth.currentUser;
+  if (!user || !currentDevProfile) return alert("Create Developer Account first!");
+  const name = document.getElementById('appName').value.trim(), iconUrl = document.getElementById('appIconUrl').value.trim(), category = document.getElementById('appCategory').value, meta = document.getElementById('appMeta').value.trim(), link = document.getElementById('appLink').value.trim(), desc = document.getElementById('appDesc').value.trim();
+  if (!name || !meta || !link || !desc) return alert("Fill all required fields!");
+  await addDoc(collection(db, "apps"), { name, iconUrl, category, meta, link, desc, developer: currentDevProfile.studioName, downloads: 0, reviews: [], createdAt: serverTimestamp() });
+  alert("App published!"); closeModal('publishModal'); loadApps();
+};
+
+window.trackDownload = async (id) => { await updateDoc(doc(db, "apps", id), { downloads: increment(1) }); loadApps(); };
+
+window.openReviews = (id) => {
+  currentReviewAppId = id;
+  const appData = allApps.find(a => a.id === id);
+  document.getElementById('reviewModalTitle').innerText = `${appData.name} - Reviews`;
+  const revs = appData.reviews || [];
+  document.getElementById('reviewsList').innerHTML = revs.length ? revs.slice().reverse().map(r => `<div class="review-item"><div class="review-top"><strong>${r.user}</strong><span style="color:#fbbf24;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div><div class="review-text">${r.comment}</div></div>`).join('') : `<p style="color:#94a3b8;font-size:13px;text-align:center;">No reviews yet!</p>`;
+  openModal('reviewModal');
+};
+
+window.submitReview = async () => {
+  const user = auth.currentUser, rating = parseInt(document.getElementById('reviewRating').value), comment = document.getElementById('reviewComment').value.trim();
+  if (!user || !comment) return alert("Write a review first!");
+  await updateDoc(doc(db, "apps", currentReviewAppId), { reviews: arrayUnion({ user: currentDevProfile ? currentDevProfile.studioName : user.email.split('@')[0], rating, comment }) });
+  document.getElementById('reviewComment').value = ''; await loadApps(); openReviews(currentReviewAppId);
+};
+
+async function loadApps() {
+  const snap = await getDocs(query(collection(db, "apps"), orderBy("createdAt", "desc")));
+  allApps = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderApps();
+}
+
+function renderApps() {
+  const grid = document.getElementById('appGrid'), search = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = allApps.filter(a => (selectedCategory === 'All' || a.category === selectedCategory) && (a.name.toLowerCase().includes(search) || a.desc.toLowerCase().includes(search)));
+  grid.innerHTML = filtered.length ? filtered.map(app => {
+    const revs = app.reviews || [], avg = revs.length ? (revs.reduce((s, r) => s + r.rating, 0) / revs.length).toFixed(1) : "New";
+    const icon = app.iconUrl ? `<img src="${app.iconUrl}" class="app-icon-img">` : `<div class="app-icon-fallback">${app.name.substring(0,2).toUpperCase()}</div>`;
+    return `<div class="app-card"><div><div class="app-header">${icon}<div><h3>${app.name}</h3><div style="font-size:12px;color:#94a3b8;">${app.meta}</div><span class="app-badge">${app.category}</span></div></div><div class="dev-name">Developer: ${app.developer}</div><div class="stats-bar"><span style="color:#fbbf24;font-weight:bold;">★ ${avg} (${revs.length})</span><span>⬇️ <strong>${app.downloads || 0}</strong> Installs</span></div><p class="app-desc">${app.desc}</p></div><div class="card-actions"><a href="${app.link}" target="_blank" onclick="trackDownload('${app.id}')" class="btn-install-link">Install</a><button onclick="openReviews('${app.id}')" class="btn-review">Reviews</button></div></div>`;
+  }).join('') : `<div class="empty-state">No apps listed yet. Click "+ List App" to publish!</div>`;
+}
+
+window.filterApps = renderApps;
+window.selectCategory = (cat, el) => { selectedCategory = cat; document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); renderApps(); };
+</script>

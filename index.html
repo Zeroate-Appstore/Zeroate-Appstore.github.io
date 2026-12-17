@@ -118,12 +118,21 @@ footer{background:#0b1120;text-align:center;padding:25px;font-size:12px;color:#9
 </div>
 
 <script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, arrayUnion, query, orderBy, serverTimestamp } from "https://gstatic.com";
+const base = "https://gstatic.com";
+const { initializeApp } = await import(base + "firebase-app.js");
+const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(base + "firebase-auth.js");
+const { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, increment, arrayUnion, query, orderBy, serverTimestamp } = await import(base + "firebase-firestore.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyAnj9eYsyMy3i88yvN63YAlKmhlqTi8GCI",
+  authDomain: "zeroate-appstore." + "firebaseapp.com",
+  projectId: "zeroate-appstore",
+  storageBucket: "zeroate-appstore.firebasestorage.app",
+  messagingSenderId: "452468472442",
+  appId: "1:452468472442:web:c4a7f209eec68e00e359c3"
+};
+
+8GCI",
   authDomain: "https://firebaseapp.com",
   projectId: "zeroate-appstore",
   storageBucket: "zeroate-appstore.firebasestorage.app",
@@ -153,6 +162,54 @@ onAuthStateChanged(auth, async (u) => {
     }
     load();
   } else {
+    openM('loginM');
+  }
+});
+
+window.doLogin = async () => {
+  try { await signInWithEmailAndPassword(auth, document.getElementById('uEmail').value.trim(), document.getElementById('uPass').value); }
+  catch (e) { alert(e.message); }
+};
+window.doSignup = async () => {
+  try { await createUserWithEmailAndPassword(auth, document.getElementById('uEmail').value.trim(), document.getElementById('uPass').value); }
+  catch (e) { alert(e.message); }
+};
+window.doGoogle = async () => {
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { alert(e.message); }
+};
+window.doOut = () => signOut(auth);
+
+window.saveDev = async () => {
+  const u = auth.currentUser, s = document.getElementById('dName').value.trim(), c = document.getElementById('dMail').value.trim();
+  if (!u || !s || !c) return alert("Fill all fields!");
+  await setDoc(doc(db, "developers", u.uid), { studioName: s, contact: c });
+  location.reload();
+};
+
+window.pubApp = async () => {
+  const name = document.getElementById('aName').value.trim(), icon = document.getElementById('aIcon').value.trim(), cat = document.getElementById('aCat').value, meta = document.getElementById('aMeta').value.trim(), link = document.getElementById('aLink').value.trim(), desc = document.getElementById('aDesc').value.trim();
+  if (!name || !meta || !link || !desc) return alert("Fill required fields!");
+  await addDoc(collection(db, "apps"), { name, icon, cat, meta, link, desc, dev: devProf.studioName, dl: 0, rev: [], ts: serverTimestamp() });
+  closeM('pubM'); load();
+};
+
+window.hitDl = async (id) => { await updateDoc(doc(db, "apps", id), { dl: increment(1) }); load(); };
+
+window.openRev = (id) => {
+  curAppId = id;
+  const a = apps.find(x => x.id === id);
+  document.getElementById('rTitle').innerText = a.name + " Reviews";
+  const list = a.rev || [];
+  document.getElementById('rList').innerHTML = list.length ? list.map(r => `<div class="rev-item"><strong>${r.u}</strong> (${r.s}★): ${r.t}</div>`).join('') : "No reviews yet.";
+  openM('revM');
+};
+
+window.addRev = async () => {
+  const u = auth.currentUser, s = parseInt(document.getElementById('rStar').value), t = document.getElementById('rText').value.trim();
+  if (!u || !t) return alert("Write a review!");
+  await updateDoc(doc(db, "apps", curAppId), { rev: arrayUnion({ u: devProf ? devProf.studioName : u.email.split('@')[0], s, t }) });
+  document.getElementById('rText').value = ''; await load(); openRev(curAppId);
 };
 
 async function load() {

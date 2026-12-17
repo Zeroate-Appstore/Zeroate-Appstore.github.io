@@ -1,17 +1,581 @@
- <header>
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>ZEROATE — Official App Store</title>
+
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#f8fafc;line-height:1.5}
+header{
+ background:#1e293b;padding:12px 5%;display:flex;
+ justify-content:space-between;align-items:center;gap:12px;
+ position:sticky;top:0;z-index:5;border-bottom:1px solid #334155
+}
+.brand-box{display:flex;align-items:center;gap:12px}
+.brand-logo{
+ width:48px;height:48px;object-fit:contain;
+ border-radius:10px;background:#fff;padding:3px;
+ border:1px solid #38bdf8
+}
+.brand{font-size:23px;font-weight:900;color:#38bdf8}
+.sub{font-size:11px;color:#94a3b8}
+#nav{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+button{
+ cursor:pointer;border:0;border-radius:8px;
+ padding:10px 14px;font-weight:bold
+}
+.primary{background:#38bdf8;color:#0f172a}
+.green{background:#10b981;color:white}
+.red{background:#ef4444;color:white}
+.gray{background:#334155;color:white}
+.outline{background:transparent;color:#38bdf8;border:1px solid #38bdf8}
+.wrap{max-width:1050px;margin:22px auto;padding:0 15px}
+input,textarea,select{
+ width:100%;padding:12px;margin:5px 0 12px;
+ border-radius:8px;border:1px solid #475569;
+ background:#0f172a;color:white
+}
+label{font-size:13px;color:#cbd5e1}
+.search{margin-bottom:12px}
+.categories{display:flex;gap:8px;overflow:auto;margin-bottom:18px}
+.chip{white-space:nowrap;background:#1e293b;color:#cbd5e1;border:1px solid #334155}
+.chip.active{background:#38bdf8;color:#0f172a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:15px}
+.card,.panel{background:#1e293b;border:1px solid #334155;border-radius:13px;padding:16px}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.app-icon{width:58px;height:58px;object-fit:cover;border-radius:12px;background:#0f172a}
+.placeholder{
+ width:58px;height:58px;border-radius:12px;background:#38bdf8;
+ color:#0f172a;display:grid;place-items:center;font-size:22px;font-weight:bold
+}
+.tag{font-size:11px;color:#38bdf8}
+.desc{font-size:13px;color:#cbd5e1;margin:12px 0}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions a{
+ flex:1;text-align:center;text-decoration:none;background:#10b981;
+ color:white;padding:10px;border-radius:8px;font-weight:bold
+}
+.panel{margin:20px 0}
+.hidden{display:none!important}
+.modal{
+ display:none;position:fixed;inset:0;background:#000c;z-index:10;
+ align-items:center;justify-content:center;padding:15px
+}
+.modal.show{display:flex}
+.modal-box{
+ background:#1e293b;border:1px solid #475569;border-radius:14px;
+ padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.status{font-size:13px;color:#fbbf24;margin:10px 0;overflow-wrap:anywhere}
+.app-admin{border-top:1px solid #334155;padding:12px 0}
+footer{text-align:center;padding:25px;color:#94a3b8;font-size:12px}
+.small{font-size:12px;color:#94a3b8}
+hr{border-color:#334155;margin:15px 0}
+@media(max-width:500px){
+ header{padding:10px}
+ .brand{font-size:19px}
+ .brand-logo{width:42px;height:42px}
+ #nav .small{display:none}
+ #nav button{padding:8px;font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
  <div class="brand-box">
-  <img
-   src="image_19e0c42f.jpg"
-   class="brand-logo"
-   alt="ZEROATE Logo"
-  >
+  <img src="image_19e0c42f.jpg" class="brand-logo" alt="ZEROATE Logo">
   <div>
    <div class="brand">ZEROATE</div>
    <div class="sub">Official App Store</div>
   </div>
  </div>
-
  <div id="nav">
   <button class="primary" onclick="openLogin()">Login</button>
  </div>
- </header>
+</header>
+
+<main class="wrap">
+
+ <input id="search" class="search" placeholder="Search apps..." oninput="render()">
+
+ <div class="categories">
+  <button class="chip active" onclick="setCategory('All',this)">All Apps</button>
+  <button class="chip" onclick="setCategory('Tools',this)">Tools</button>
+  <button class="chip" onclick="setCategory('Education',this)">Education</button>
+  <button class="chip" onclick="setCategory('Events & Lifestyle',this)">Events & Lifestyle</button>
+  <button class="chip" onclick="setCategory('Games',this)">Games</button>
+ </div>
+
+ <div id="message" class="status"></div>
+
+ <section id="apps" class="grid">
+  <div class="card">Loading apps...</div>
+ </section>
+
+ <section id="adminPanel" class="panel hidden">
+  <h2>ZEROATE Admin Panel</h2>
+  <p class="small">Authorized administrator access</p>
+  <hr>
+
+  <h3 id="formTitle">Publish New App</h3>
+
+  <form id="appForm">
+   <label>App Name *</label>
+   <input id="appName" required maxlength="80">
+
+   <label>App Icon Image URL</label>
+   <input id="appIcon" type="url" placeholder="https://...">
+
+   <label>Category *</label>
+   <select id="appCategory">
+    <option>Tools</option>
+    <option>Education</option>
+    <option>Events & Lifestyle</option>
+    <option>Games</option>
+   </select>
+
+   <label>Version *</label>
+   <input id="appVersion" required placeholder="1.0.0">
+
+   <label>App Size *</label>
+   <input id="appSize" required placeholder="15 MB">
+
+   <label>GitHub Release URL</label>
+   <input id="releaseUrl" type="url"
+    placeholder="https://github.com/owner/repo/releases/tag/v1.0">
+
+   <button type="button" class="outline" onclick="fetchRelease()">
+    Get APK from Release
+   </button>
+
+   <label>APK Download URL *</label>
+   <input id="apkUrl" type="url" required placeholder="GitHub APK asset URL">
+
+   <label>Description *</label>
+   <textarea id="appDescription" rows="4" required></textarea>
+
+   <button class="green" type="submit" id="saveButton">Publish App</button>
+   <button class="gray hidden" type="button" id="cancelEdit" onclick="resetForm()">Cancel Edit</button>
+  </form>
+
+  <hr>
+  <h3>Manage Apps</h3>
+  <div id="adminApps"></div>
+ </section>
+</main>
+
+<footer>
+ © 2026 ZEROATE. All Rights Reserved.<br>
+ The name ZEROATE and associated logo are the intellectual property of Hardik Maurya.
+</footer>
+
+<div class="modal" id="loginModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h3>Login to ZEROATE</h3>
+   <button class="gray" onclick="closeLogin()">✕</button>
+  </div>
+
+  <label>Email</label>
+  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+
+  <label>Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+
+  <button class="primary" style="width:100%" onclick="login()">Login</button>
+  <button class="outline" style="width:100%;margin-top:8px" onclick="signup()">Create User Account</button>
+  <button class="gray" style="width:100%;margin-top:8px" onclick="googleLogin()">Continue with Google</button>
+  <button class="outline" style="width:100%;margin-top:8px" onclick="resetPassword()">Forgot Password?</button>
+
+  <p id="authMessage" class="status"></p>
+ </div>
+</div>
+
+<script type="module">
+
+import {initializeApp} from
+ "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+ getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,
+ GoogleAuthProvider,signInWithRedirect,getRedirectResult,
+ onAuthStateChanged,signOut,sendEmailVerification,
+ sendPasswordResetEmail,reload
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ getFirestore,collection,addDoc,getDocs,doc,updateDoc,
+ deleteDoc,query,where,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAnj9eYsyMy3i88yvN63YAlKmhlqTi8GCI",
+ authDomain:"zeroate-appstore.firebaseapp.com",
+ projectId:"zeroate-appstore",
+ storageBucket:"zeroate-appstore.firebasestorage.app",
+ messagingSenderId:"452468472442",
+ appId:"1:452468472442:web:c4a7f209eec68e00e359c3"
+};
+
+const ADMIN_EMAILS=[
+ "hardikmaurya813@gmail.com",
+ "hardikmaurya2009@gmail.com"
+];
+
+const firebaseApp=initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp);
+const db=getFirestore(firebaseApp);
+const provider=new GoogleAuthProvider();
+
+let currentUser=null;
+let isAdmin=false;
+let apps=[];
+let category="All";
+let editingId=null;
+
+const $=id=>document.getElementById(id);
+
+function safe(value=""){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function validHttps(value){
+ try{return new URL(value).protocol==="https:"}
+ catch{return false}
+}
+
+function message(text){$("message").textContent=text}
+function authMessage(text){$("authMessage").textContent=text}
+
+function sortApps(items){
+ return items.sort((a,b)=>{
+  const ta=a.createdAt?.toMillis?.()||0;
+  const tb=b.createdAt?.toMillis?.()||0;
+  return tb-ta;
+ });
+}
+
+window.openLogin=()=>$("loginModal").classList.add("show");
+window.closeLogin=()=>$("loginModal").classList.remove("show");
+
+window.login=async()=>{
+ try{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!email||!password)throw new Error("Enter email and password.");
+  await signInWithEmailAndPassword(auth,email,password);
+  closeLogin();
+ }catch(e){authMessage(e.message)}
+};
+
+window.signup=async()=>{
+ try{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(!email||password.length<6)
+   throw new Error("Enter email and a password of at least 6 characters.");
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await sendEmailVerification(result.user);
+  authMessage("Account created. Please verify your email.");
+ }catch(e){authMessage(e.message)}
+};
+
+window.googleLogin=async()=>{
+ try{
+  await signInWithRedirect(auth,provider);
+ }catch(e){authMessage(e.message)}
+};
+
+window.resetPassword=async()=>{
+ try{
+  const email=$("email").value.trim();
+  if(!email)throw new Error("Enter your email first.");
+  await sendPasswordResetEmail(auth,email);
+  authMessage("Password reset email sent. Check your inbox.");
+ }catch(e){authMessage(e.message)}
+};
+
+window.logout=()=>signOut(auth);
+
+window.sendVerification=async()=>{
+ try{
+  if(!auth.currentUser)return;
+  await sendEmailVerification(auth.currentUser);
+  message("Verification email sent. Check your inbox.");
+ }catch(e){message(e.message)}
+};
+
+window.refreshVerification=async()=>{
+ try{
+  if(!auth.currentUser)return;
+  await reload(auth.currentUser);
+  updateUserInterface(auth.currentUser);
+  if(auth.currentUser.emailVerified){
+   message("Email verified. Admin access checked.");
+  }else{
+   message("Email is not verified yet. Open the verification email first.");
+  }
+ }catch(e){message(e.message)}
+};
+
+function updateUserInterface(user){
+ currentUser=user;
+ const email=(user?.email||"").toLowerCase();
+ isAdmin=!!user&&ADMIN_EMAILS.includes(email)&&user.emailVerified;
+
+ if(!user){
+  $("nav").innerHTML=`<button class="primary" onclick="openLogin()">Login</button>`;
+  $("adminPanel").classList.add("hidden");
+  return;
+ }
+
+ let html=`<span class="small">${safe(user.email)}</span> `;
+
+ if(isAdmin){
+  html+=`<button class="green" onclick="showAdmin()">Admin Panel</button>`;
+ }else if(ADMIN_EMAILS.includes(email)&&!user.emailVerified){
+  html+=`<button class="outline" onclick="sendVerification()">Verify Email</button>
+  <button class="gray" onclick="refreshVerification()">Refresh</button>`;
+ }
+
+ html+=`<button class="red" onclick="logout()">Logout</button>`;
+ $("nav").innerHTML=html;
+
+ if(!isAdmin)$("adminPanel").classList.add("hidden");
+}
+
+window.showAdmin=()=>{
+ if(!isAdmin)return alert("Admin access denied.");
+ $("adminPanel").classList.remove("hidden");
+ $("adminPanel").scrollIntoView({behavior:"smooth"});
+ loadAdminApps();
+};
+
+onAuthStateChanged(auth,async user=>{
+ updateUserInterface(user);
+ $("loginModal").classList.remove("show");
+ await loadApps();
+ if(isAdmin)await loadAdminApps();
+});
+
+getRedirectResult(auth).then(result=>{
+ if(result?.user){
+  closeLogin();
+  message("Google Login successful.");
+ }
+}).catch(error=>{
+ authMessage("Google Login: "+error.message);
+});
+
+async function loadApps(){
+ try{
+  let snap;
+
+  if(isAdmin){
+   snap=await getDocs(collection(db,"apps"));
+  }else{
+   snap=await getDocs(query(
+    collection(db,"apps"),
+    where("status","==","published")
+   ));
+  }
+
+  apps=sortApps(snap.docs.map(d=>({id:d.id,...d.data()})));
+  render();
+
+ }catch(e){
+  message("Could not load apps: "+e.message);
+  $("apps").innerHTML=
+   `<div class="card">Unable to load apps. Check Firestore Rules and database setup.</div>`;
+ }
+}
+
+function render(){
+ const search=$("search").value.toLowerCase();
+
+ const list=apps.filter(a=>
+  (category==="All"||a.category===category)&&
+  (String(a.name||"").toLowerCase().includes(search)||
+   String(a.description||"").toLowerCase().includes(search))
+ );
+
+ $("apps").innerHTML=list.length?list.map(a=>{
+  const icon=validHttps(a.icon||"")
+   ?`<img class="app-icon" src="${safe(a.icon)}" alt="">`
+   :`<div class="placeholder">${safe((a.name||"Z").slice(0,2).toUpperCase())}</div>`;
+
+  const link=validHttps(a.apkUrl||"")?a.apkUrl:"";
+
+  return `<article class="card">
+   <div class="card-head">
+    ${icon}
+    <div>
+     <h3>${safe(a.name)}</h3>
+     <div class="tag">${safe(a.category)} • v${safe(a.version)}</div>
+     <div class="small">${safe(a.size)}</div>
+    </div>
+   </div>
+   <p class="desc">${safe(a.description)}</p>
+   <div class="actions">
+    ${link?`<a href="${safe(link)}" target="_blank" rel="noopener noreferrer">Download APK</a>`:`<span class="small">Download unavailable</span>`}
+   </div>
+  </article>`;
+ }).join(""):`<div class="card">No published apps found.</div>`;
+}
+
+window.setCategory=(value,el)=>{
+ category=value;
+ document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+ el.classList.add("active");
+ render();
+};
+
+window.fetchRelease=async()=>{
+ try{
+  if(!isAdmin)throw new Error("Admin access required.");
+
+  const releaseUrl=$("releaseUrl").value.trim();
+  const match=releaseUrl.match(
+   /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/tag\/(.+)$/
+  );
+
+  if(!match)
+   throw new Error("Paste a public GitHub Release URL ending in /releases/tag/your-tag");
+
+  const [,owner,repo,tag]=match;
+  const api=`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/tags/${encodeURIComponent(decodeURIComponent(tag))}`;
+
+  const response=await fetch(api);
+  if(!response.ok)
+   throw new Error("Release not found. Check that the repository and Release are public.");
+
+  const release=await response.json();
+  const asset=(release.assets||[]).find(x=>x.name.toLowerCase().endsWith(".apk"));
+
+  if(!asset)throw new Error("No APK file found in this Release.");
+
+  $("apkUrl").value=asset.browser_download_url;
+  if(!$("appVersion").value)$("appVersion").value=release.tag_name;
+
+  message("APK found: "+asset.name);
+ }catch(e){message(e.message)}
+};
+
+$("appForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ try{
+  if(!isAdmin)throw new Error("Only verified Admins can publish apps.");
+
+  const name=$("appName").value.trim();
+  const icon=$("appIcon").value.trim();
+  const version=$("appVersion").value.trim();
+  const size=$("appSize").value.trim();
+  const apkUrl=$("apkUrl").value.trim();
+  const description=$("appDescription").value.trim();
+  const releaseUrl=$("releaseUrl").value.trim();
+
+  if(!name||!version||!size||!description||!validHttps(apkUrl))
+   throw new Error("Fill all required fields and enter a valid HTTPS APK URL.");
+
+  if(icon&&!validHttps(icon))throw new Error("Icon URL must use HTTPS.");
+  if(releaseUrl&&!validHttps(releaseUrl))throw new Error("Release URL must use HTTPS.");
+
+  const data={
+   name,icon,version,size,apkUrl,releaseUrl,
+   category:$("appCategory").value,
+   description,
+   status:"published",
+   updatedAt:serverTimestamp()
+  };
+
+  if(editingId){
+   await updateDoc(doc(db,"apps",editingId),data);
+   message("App updated successfully.");
+  }else{
+   data.createdAt=serverTimestamp();
+   data.createdBy=currentUser.uid;
+   await addDoc(collection(db,"apps"),data);
+   message("App published successfully.");
+  }
+
+  resetForm();
+  await loadApps();
+  await loadAdminApps();
+
+ }catch(e){message(e.message)}
+});
+
+async function loadAdminApps(){
+ if(!isAdmin)return;
+
+ try{
+  const snap=await getDocs(collection(db,"apps"));
+  const items=sortApps(snap.docs.map(d=>({id:d.id,...d.data()})));
+
+  $("adminApps").innerHTML=items.length?items.map(a=>`
+   <div class="app-admin">
+    <strong>${safe(a.name)}</strong>
+    <div class="small">${safe(a.category)} • ${safe(a.status)}</div>
+    <button class="outline" onclick="editApp('${a.id}')">Edit</button>
+    <button class="red" onclick="removeApp('${a.id}')">Delete</button>
+   </div>
+  `).join(""):`<p class="small">No apps added yet.</p>`;
+
+ }catch(e){$("adminApps").textContent=e.message}
+}
+
+window.editApp=id=>{
+ if(!isAdmin)return;
+
+ const a=apps.find(x=>x.id===id);
+ if(!a)return;
+
+ editingId=id;
+ $("appName").value=a.name||"";
+ $("appIcon").value=a.icon||"";
+ $("appCategory").value=a.category||"Tools";
+ $("appVersion").value=a.version||"";
+ $("appSize").value=a.size||"";
+ $("releaseUrl").value=a.releaseUrl||"";
+ $("apkUrl").value=a.apkUrl||"";
+ $("appDescription").value=a.description||"";
+
+ $("formTitle").textContent="Edit App";
+ $("saveButton").textContent="Save Changes";
+ $("cancelEdit").classList.remove("hidden");
+ $("appForm").scrollIntoView({behavior:"smooth"});
+};
+
+window.removeApp=async id=>{
+ if(!isAdmin)return;
+ if(!confirm("Are you sure you want to delete this app listing?"))return;
+
+ try{
+  await deleteDoc(doc(db,"apps",id));
+  message("App listing deleted.");
+  await loadApps();
+  await loadAdminApps();
+ }catch(e){message(e.message)}
+};
+
+window.resetForm=()=>{
+ editingId=null;
+ $("appForm").reset();
+ $("formTitle").textContent="Publish New App";
+ $("saveButton").textContent="Publish App";
+ $("cancelEdit").classList.add("hidden");
+};
+
+</script>
+</body>
+</html>
